@@ -4,7 +4,7 @@
     "expertisesMenu": [
       {
         "label": "Détection des opportunités",
-        "href": "detections-des-opportunites/",
+        "href": "detection-des-opportunites/",
         "children": [
           {
             "label": "Veille continue",
@@ -117,13 +117,21 @@
     "brand": "FINANCES & TERRITOIRES",
     "text": "Expertise en financement public et privé — collectivités, santé, médico-social, bailleurs sociaux et entreprises.",
     "subsidiary": "Une filiale du Groupe BPCE",
+    "tagline": "VOTRE PARTENAIRE AIDES & SUBVENTIONS",
+    "badge": "Groupe BPCE",
+    "badgeLogo": "images/logo-bpce-finances-territoires.png",
+    "linkedin": "https://www.linkedin.com/company/financesetterritoires/",
+    "youtube": "https://www.youtube.com/@bpcefinancesterritoires3992",
+    "phone": "04 69 96 61 60",
+    "email": "info@finances-territoires.fr",
+    "address": "L'Amiral — 2B rue Simone Veil\n73000 Bassens (Savoie)",
     "columns": [
       {
         "title": "Expertises",
         "links": [
           {
             "label": "Détection des opportunités",
-            "href": "detections-des-opportunites/"
+            "href": "detection-des-opportunites/"
           },
           {
             "label": "Mobilisation des aides",
@@ -151,28 +159,28 @@
             "href": "collectivites-epci/"
           },
           {
-            "label": "Santé (non lucratif)",
+            "label": "Établissements de santé (non lucratif)",
             "href": "etablissements-de-sante-publics-non-lucratifs/"
           },
           {
-            "label": "Médico-Social & Social",
+            "label": "Établissements médico-sociaux & sociaux",
             "href": "structures-medico-sociales/"
           },
           {
-            "label": "Entreprise Publique Locale",
+            "label": "Entreprises Publiques Locales",
             "href": "entreprises-publiques-locales-epl/"
           },
           {
             "label": "Bailleurs sociaux",
-            "href": "logement-social/"
+            "href": "logements-sociaux/"
           },
           {
-            "label": "SDIS & Service de secours",
-            "href": "sdis-service-de-secours/"
+            "label": "SDIS & Services de secours",
+            "href": "sdis-services-de-secours/"
           },
           {
-            "label": "Entreprise privée",
-            "href": "entreprise/"
+            "label": "Entreprises privées",
+            "href": "entreprises/"
           }
         ]
       },
@@ -198,7 +206,6 @@
         ]
       }
     ],
-    "bottom": "© 2026 BPCE Finances & Territoires — Filiale du Groupe BPCE. Tous droits réservés.",
     "legal": [
       {
         "label": "Mentions réglementaires",
@@ -221,9 +228,7 @@
         "href": "https://www.groupebpce.com/mentions-legales/accessibilite/"
       }
     ],
-    "badgeLogo": "images/logo-bpce-finances-territoires.png",
-    "linkedin": "https://www.linkedin.com/company/financesetterritoires/",
-    "youtube": "https://www.youtube.com/@bpcefinancesterritoires3992"
+    "bottom": "© 2026 BPCE Finances & Territoires — Filiale du Groupe BPCE. Tous droits réservés."
   },
   "_v": 6
 }

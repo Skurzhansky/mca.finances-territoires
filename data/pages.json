@@ -57,16 +57,17 @@
               "label": "Dispositifs référencés"
             },
             {
-              "value": "1,2 Md€",
-              "label": "D'aides mobilisées"
+              "value": "",
+              "label": ""
             },
             {
-              "value": "100 %",
-              "label": "National + DROM-COM"
+              "value": "",
+              "label": ""
             }
           ],
           "convictionsTitle": "Nos convictions fondatrices",
-          "convictions": "L'accès au financement ne doit pas être réservé aux initiés des rouages administratifs\nUn bon projet ne peut réussir sans une ingénierie et un pilotage adapté\nLa rigueur, la pédagogie et la relation de confiance sont les piliers d'un accompagnement durable"
+          "convictions": "L'accès au financement ne doit pas être réservé aux initiés des rouages administratifs\nUn bon projet ne peut réussir sans une ingénierie et un pilotage adapté\nLa rigueur, la pédagogie et la relation de confiance sont les piliers d'un accompagnement durable",
+          "hidden": "non"
         },
         {
           "type": "cards",
@@ -79,21 +80,33 @@
               "icon": "activite",
               "color": "violet",
               "title": "Chaîne de valeur complète",
-              "text": "De la détection des opportunités à la mobilisation des aides, jusqu'au suivi administratif et financier. Nous maîtrisons l'ensemble du cycle de vie du financement."
+              "text": "De la détection des opportunités à la mobilisation des aides, jusqu'au suivi administratif et financier. Nous maîtrisons l'ensemble du cycle de vie du financement.",
+              "list": "",
+              "href": "",
+              "linkLabel": ""
             },
             {
               "icon": "recherche",
               "color": "magenta",
               "title": "Connaissance fine des dispositifs",
-              "text": "Aux échelles locales, nationales et européennes, couplée à une veille réglementaire permanente. Nous intervenons dans des contextes variés et évolutifs."
+              "text": "Aux échelles locales, nationales et européennes, couplée à une veille réglementaire permanente. Nous intervenons dans des contextes variés et évolutifs.",
+              "list": "",
+              "href": "",
+              "linkLabel": ""
             },
             {
               "icon": "equipe",
               "color": "turquoise",
               "title": "Exigence, pédagogie et adaptabilité",
-              "text": "Une approche transversale, proactive et humaine de la recherche de financements, adaptée aux réalités de terrain de chaque structure."
+              "text": "Une approche transversale, proactive et humaine de la recherche de financements, adaptée aux réalités de terrain de chaque structure.",
+              "list": "",
+              "href": "",
+              "linkLabel": ""
             }
-          ]
+          ],
+          "hidden": "non",
+          "style": "",
+          "color": ""
         },
         {
           "type": "values",
@@ -121,7 +134,9 @@
               "subtitle": "Écoute, transparence, co-construction",
               "text": "Nous construisons des relations durables fondées sur l'écoute et la transparence. Loyauté, pédagogie et sens du service — à chaque étape."
             }
-          ]
+          ],
+          "hidden": "non",
+          "subtitle": ""
         },
         {
           "type": "team",
@@ -156,7 +171,9 @@
               "title": "Direction stratégique & qualité",
               "text": "Notre direction supervise l'ensemble des activités et garantit la cohérence, la qualité et l'éthique de nos interventions. Elle impulse les évolutions nécessaires."
             }
-          ]
+          ],
+          "hidden": "non",
+          "subtitle": ""
         },
         {
           "type": "cta",
@@ -165,16 +182,85 @@
           "primaryLabel": "Nous contacter →",
           "primaryHref": "contact/",
           "secondaryLabel": "Nos réussites →",
-          "secondaryHref": "les-reussites-de-nos-clients/"
+          "secondaryHref": "les-reussites-de-nos-clients/",
+          "hidden": "non"
         }
-      ]
+      ],
+      "image": "images/uploads/page-finances-et-territoires-image.png",
+      "seoTitle": "",
+      "seoDescription": ""
     },
     "les-reussites-de-nos-clients": {
       "title": "Les réussites de nos clients",
+      "headline": "Ils nous ont fait confiance",
+      "eyebrow": "Réussites clients",
       "bannerImage": "images/handshake-reunion.webp",
-      "bannerCtaLabel": "En savoir plus →",
-      "bannerCtaHref": "les-reussites-de-nos-clients/",
       "lead": "Collectivités, associations et entreprises que nous accompagnons dans la sécurisation de leurs financements.",
+      "sectionEyebrow": "Réussites",
+      "sectionTitle": "Des projets financés, des territoires transformés",
+      "counterValue": "1,2 Md€",
+      "counterLabel": "obtenus pour les projets de nos clients",
+      "cases": [
+        {
+          "badge": "Collectivité — Île-de-France",
+          "title": "Rénovation énergétique de groupes scolaires",
+          "text": "Commune de 25 000 hab.\n3 ans d'accompagnement . \n6 dossiers montés avec succès sur son programme de rénovation.",
+          "amount": "2,5 M€",
+          "caption": "mobilisés — 6 montages gagnants sur 3 ans",
+          "href": "collectivites-epci/",
+          "color": "violet"
+        },
+        {
+          "badge": "Collectivité — Île-de-France",
+          "title": "Gymnase, îlots de fraîcheur & espace culturel",
+          "text": "Commune de 11 000 hab. \n4 ans d'accompagnement. \n20 dossiers sur projets variés.\n",
+          "amount": "2,8 M€",
+          "caption": "mobilisés — 20 montages gagnants sur 4 ans",
+          "href": "collectivites-epci/",
+          "color": "indigo"
+        },
+        {
+          "badge": "Collectivité — PACA",
+          "title": "Restauration d'une église & groupe scolaire",
+          "text": "Commune de 2 000 hab. \n3 ans d'accompagnement. \nRestauration du patrimoine local et rénovation du groupe scolaire.",
+          "amount": "2,2 M€",
+          "caption": "mobilisés — 6 montages gagnants sur 3 ans",
+          "href": "collectivites-epci/",
+          "color": "turquoise"
+        },
+        {
+          "badge": "Association sociale — Bourgogne-Franche-Comté",
+          "title": "Friche industrielle & récupération de chaleur fatale",
+          "text": "Accompagnée 1 an sur la reconversion d'une friche et un dispositif de chaleur fatale.",
+          "amount": "555 000 €",
+          "caption": "mobilisés — 5 montages gagnants en 1 an",
+          "href": "structures-medico-sociales/",
+          "color": "prune"
+        },
+        {
+          "badge": "Association médico-sociale — Nouvelle-Aquitaine",
+          "title": "Résidence intergénérationnelle",
+          "text": "Accompagnée 2 ans dans la structuration financière d'un projet de résidence intergénérationnelle innovante.",
+          "amount": "900 000 €",
+          "caption": "mobilisés — 6 montages gagnants sur 2 ans",
+          "href": "structures-medico-sociales/",
+          "color": "magenta"
+        },
+        {
+          "badge": "Bailleur social — Île-de-France",
+          "title": "Projet de friche",
+          "text": "Bailleur social accompagné 1 an pour le financement d'une ambitieuse opération de reconversion de friche.",
+          "amount": "2 M€",
+          "caption": "mobilisés — 1 montage gagnant en 1 an",
+          "href": "logement-social/",
+          "color": "violet"
+        }
+      ],
+      "cta": {
+        "title": "Votre projet peut être notre prochaine réussite",
+        "text": "Échanges gratuits et sans engagement. Nos experts analysent votre situation.",
+        "label": "→ Nous contacter"
+      },
       "testimonial": {
         "meta": "Témoignages",
         "quote": "« Votre expertise et votre engagement ont été déterminants dans l'obtention des subventions accordées par l'Agence de l'eau et le Fonds Vert pour le réaménagement du parc Charles-de-Gaulle et de la Place Michelet. »",
@@ -194,27 +280,81 @@
           "value": "8 600",
           "label": "aides privées"
         }
-      ]
+      ],
+      "bannerCtaLabel": "En savoir plus →",
+      "bannerCtaHref": "les-reussites-de-nos-clients/",
+      "seoTitle": "",
+      "seoDescription": ""
     },
     "contact": {
       "title": "Contact",
       "lead": "Un projet à financer ? Parlons-en. Décrivez-nous votre besoin, notre équipe vous recontacte pour un premier échange.",
       "email": "A-REMPLACER@exemple.fr",
+      "eyebrow": "Contact",
+      "headline": "Contactez-nous",
+      "image": "images/contact-hero.jpg",
+      "formTitle": "Parlons de vos projets",
+      "formText": "Remplissez ce formulaire pour nous présenter votre structure et vos besoins. Nous vous recontacterons dans les meilleurs délais.",
+      "profiles": [
+        "Collectivité & EPCI",
+        "Santé (non lucratif)",
+        "Médico-Social & Social",
+        "Entreprise Publique Locale (EPL)",
+        "Bailleur social",
+        "SDIS & Service de secours",
+        "Entreprise privée",
+        "Autre"
+      ],
+      "subjects": [
+        "Détection d'opportunités — Veille continue",
+        "Note d'opportunité — étude de faisabilité",
+        "Montage de dossiers de subvention",
+        "Pilotage et gestion des aides obtenues",
+        "Fonds de dotation & mécénat",
+        "Formation",
+        "Autre demande"
+      ],
+      "privacy": "En soumettant ce formulaire, vous acceptez que vos données soient utilisées pour vous recontacter dans le cadre de votre demande. Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de vos données en contactant [info@finances-territoires.fr](mailto:info@finances-territoires.fr).",
+      "submitLabel": "Envoyer ma demande →",
+      "coordsTitle": "Coordonnées",
+      "faqTitle": "Questions fréquentes",
+      "faq": [
+        {
+          "title": "Le premier échange est-il gratuit ?",
+          "text": "Oui, tous nos échanges exploratoires sont gratuits et sans engagement. Nous vous orientons avant toute mission."
+        },
+        {
+          "title": "Quelle est votre zone d'intervention ?",
+          "text": "Tout le territoire national, y compris les DROM-COM. Notre équipe peut intervenir sur place ou à distance."
+        },
+        {
+          "title": "Combien de temps dure une première étude ?",
+          "text": "Une Note d'opportunité s'inscrit sur une échéance courte, généralement de quelques semaines selon la complexité du projet, après l'échange initial. Pour une Veille continue, la mise en route est rapide."
+        }
+      ],
       "infoTitle": "Finances & Territoires",
       "infoParagraphs": [
         "Filiale du Groupe BPCE, nous accompagnons les collectivités, associations et entreprises dans la sécurisation de leurs financements depuis 20 ans.",
         "Retrouvez également nos solutions dans le menu « Expertises et Solutions », ou explorez le [Guide](guide/) pour en savoir plus sur les dispositifs de financement."
-      ]
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
     },
     "guide": {
       "title": "Guide",
-      "lead": "Comprendre, anticiper et agir face aux évolutions du financement."
+      "lead": "Comprendre, anticiper et agir face aux évolutions du financement.",
+      "image": "images/uploads/page-guide-image.png",
+      "seoTitle": "",
+      "seoDescription": ""
     },
     "evenements": {
       "title": "Événements",
       "lead": "Webinaires, rencontres et temps forts autour du financement des projets territoriaux.",
       "emptyTitle": "Aucun événement programmé pour le moment",
-      "emptyText": "Revenez bientôt ou [contactez-nous](contact/) pour être informé des prochaines dates."
+      "emptyText": "Revenez bientôt ou [contactez-nous](contact/) pour être informé des prochaines dates.",
+      "image": "images/uploads/page-evenements-image.png",
+      "seoTitle": "",
+      "seoDescription": ""
     },
     "entreprise": {
       "title": "Entreprise",
@@ -305,18 +445,22 @@
           "exampleAmount": "",
           "exampleCaption": "",
           "gainsTitle": "Ce que vous y gagnez",
-          "gains": "Une stratégie claire pour accéder à des aides souvent méconnues\nDes projets structurés en cohérence avec vos valeurs et votre stratégie RSE\nUne reconnaissance accrue auprès des acteurs publics et de vos partenaires économiques"
+          "gains": "Une stratégie claire pour accéder à des aides souvent méconnues\nDes projets structurés en cohérence avec vos valeurs et votre stratégie RSE\nUne reconnaissance accrue auprès des acteurs publics et de vos partenaires économiques",
+          "hidden": "non"
         },
         {
           "type": "cta",
-          "title": "Vous développez un projet stratégique à fort impact territorial ?",
+          "title": "Vous avez un projet d'investissement, de transformation ou de développement ? ",
           "text": "Contactez-nous pour concevoir une solution de financement alignée sur vos ambitions économiques et sociales.",
           "primaryLabel": "Contactez-nous →",
           "primaryHref": "contact/",
           "secondaryLabel": "",
-          "secondaryHref": ""
+          "secondaryHref": "",
+          "hidden": "non"
         }
-      ]
+      ],
+      "seoTitle": "",
+      "seoDescription": ""
     },
     "secteurs-dactivite": {
       "lead": "Une expertise territoriale et sectorielle : nous adaptons notre accompagnement aux enjeux propres à chaque type de structure.",
@@ -390,6 +534,55 @@
           "secondaryHref": ""
         }
       ]
+    },
+    "mentions-legales": {
+      "title": "Mentions réglementaires",
+      "lead": "",
+      "body": [
+        "[À COMPLÉTER — texte officiel à fournir par BPCE Finances & Territoires (service juridique / conformité)]"
+      ],
+      "image": "images/uploads/page-mentions-legales-image.webp",
+      "bodyImage": "images/uploads/page-mentions-legales-bodyImage.png",
+      "bodyImageAlt": "",
+      "bodyImageCaption": "",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    "donnees-personnelles": {
+      "title": "Données personnelles",
+      "lead": "",
+      "body": [
+        "[À COMPLÉTER — texte officiel à fournir par BPCE Finances & Territoires (service juridique / conformité)]"
+      ],
+      "image": "images/uploads/page-donnees-personnelles-image.webp",
+      "bodyImageAlt": "",
+      "bodyImageCaption": "",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    "cookies": {
+      "title": "Gestion des cookies",
+      "lead": "",
+      "body": [
+        "[À COMPLÉTER — texte officiel à fournir par BPCE Finances & Territoires (service juridique / conformité)]"
+      ],
+      "image": "images/uploads/page-cookies-image.png",
+      "bodyImageAlt": "",
+      "bodyImageCaption": "",
+      "seoTitle": "",
+      "seoDescription": ""
+    },
+    "vigilance-fraude": {
+      "title": "Vigilance fraude",
+      "lead": "",
+      "body": [
+        "[À COMPLÉTER — texte officiel à fournir par BPCE Finances & Territoires (service juridique / conformité)]"
+      ],
+      "image": "images/uploads/page-vigilance-fraude-image.png",
+      "bodyImageAlt": "",
+      "bodyImageCaption": "",
+      "seoTitle": "",
+      "seoDescription": ""
     }
   },
   "_v": 3

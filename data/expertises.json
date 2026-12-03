@@ -1,6 +1,6 @@
 [
   {
-    "slug": "detections-des-opportunites",
+    "slug": "detection-des-opportunites",
     "title": "Détection des opportunités",
     "section": "expertise",
     "type": "expertise",
@@ -35,7 +35,7 @@
             "icon": "activite",
             "color": "violet",
             "title": "Veille continue",
-            "text": "Un accompagnement continu, nourri par votre PPI et vos projets, pour anticiper les opportunités et maximiser le potentiel de financement sur le long terme.",
+            "text": "Un accompagnement continu, nourri par votre plan pluriannuel d’investissement (PPI) et/ou vos projets, pour anticiper les opportunités et maximiser votre potentiel de financement à long terme.",
             "list": "Cartographie des opportunités\nAlertes personnalisées\nPoints d'étape réguliers",
             "href": "veille-personnalisee/",
             "linkLabel": "Découvrir la Veille continue →"
@@ -49,7 +49,11 @@
             "href": "optimaides-subventions/",
             "linkLabel": "Découvrir la Note d'opportunité →"
           }
-        ]
+        ],
+        "hidden": "non",
+        "subtitle": "",
+        "style": "",
+        "color": ""
       },
       {
         "type": "cta",
@@ -58,9 +62,13 @@
         "primaryLabel": "Nous contacter →",
         "primaryHref": "contact/",
         "secondaryLabel": "",
-        "secondaryHref": ""
+        "secondaryHref": "",
+        "hidden": "non"
       }
-    ]
+    ],
+    "seoTitle": "",
+    "seoDescription": "",
+    "headline": ""
   },
   {
     "slug": "mobilisation-des-aides",
@@ -314,10 +322,10 @@
     "blocks": [
       {
         "type": "intro",
-        "tags": "Stratégie long terme\nAlertes personnalisées\nPPI & projets multiples",
+        "tags": "Stratégie long terme\nAlertes personnalisées\nPlan pluriannuel d'investissement (PPI) & projets multiples",
         "title": "Construire une stratégie de financement dans la durée",
-        "text": "Le paysage des aides est vaste et en constante évolution : +19 000 mesures de soutien à date. Sans veille active et experte, la majorité de ces opportunités restent inexploitées. La Veille continue vous permet de ne jamais passer à côté d'une aide pertinente.\n\nNos consultants construisent avec vous une cartographie de vos projets et thématiques, puis veillent activement sur toutes les opportunités correspondantes — alertes, points réguliers et recommandations à la clé.",
-        "buttonLabel": "Demander un diagnostic gratuit →",
+        "text": "Le paysage des aides est vaste et en constante évolution : +19 000 mesures de soutien à date. Sans veille active et experte, des opportunités restent inexploitées. La Veille continue vous permet de ne jamais passer à côté d'une aide pertinente.\n\nNos experts construisent avec vous une cartographie de vos projets et thématiques, puis veillent activement sur toutes les opportunités correspondantes — alertes, points d'étapes et recommandations à la clé.",
+        "buttonLabel": "Demander un premier échange →",
         "buttonHref": "contact/",
         "noteLabel": "",
         "noteText": "",
@@ -332,11 +340,16 @@
             "statValue": "",
             "statSuffix": "",
             "statLabel": "",
-            "items": "Cartographie des opportunités correspondant à votre PPI et vos projets\nAlertes dès qu'un nouveau dispositif apparaît ou est mis à jour\nPoints d'étape réguliers pour ajuster le plan de financement\nConsultant dédié, à votre écoute pour faire émerger les opportunités\nDétection des AAP de fondations (~1 500 sources privées)",
+            "items": "Cartographie des opportunités correspondant à votre plan pluriannuel d'investissement (PPI) et/ou vos projets\nAlertes dès qu'un nouveau dispositif apparaît ou est mis à jour\nPoints d'étape pour ajuster le plan de financement\nExpert dédié, à votre écoute pour faire émerger les opportunités\nDétection des appels à projets de fondations (~1 500 sources privées)",
             "linkLabel": "Nous contacter →",
-            "linkHref": "contact/"
+            "linkHref": "contact/",
+            "colA": "",
+            "colB": "",
+            "items2": ""
           }
-        ]
+        ],
+        "hidden": "non",
+        "eyebrow": ""
       },
       {
         "type": "steps",
@@ -346,12 +359,12 @@
           {
             "tag": "Cadrage",
             "title": "Analyse de votre contexte et de vos projets",
-            "text": "Nous prenons le temps de comprendre votre structure, votre PPI, vos projets prioritaires et votre territoire, afin de définir précisément le périmètre de la veille."
+            "text": "Nous prenons le temps de comprendre votre structure, votre plan pluriannuel d’investissement (PPI), vos projets prioritaires et votre territoire, afin de définir précisément le périmètre de la veille."
           },
           {
             "tag": "Veille active",
             "title": "Identification continue des aides mobilisables",
-            "text": "Via FinBoost, nous croisons votre périmètre avec l'ensemble des dispositifs disponibles : fonds européens, aides nationales, aides régionales, aides départementales, aides locales, AAP privés et fondations."
+            "text": "Via FinBoost, nous croisons votre périmètre avec l'ensemble des dispositifs disponibles : fonds européens, aides nationales, aides régionales, aides départementales, aides locales, appels à projets privés et fondations."
           },
           {
             "tag": "Alertes",
@@ -361,18 +374,21 @@
           {
             "tag": "Pilotage",
             "title": "Points réguliers et ajustements",
-            "text": "Des réunions de suivi régulières pour affiner la stratégie, prioriser les opportunités et décider ensemble des suites à donner (montage, note d'opportunité, etc.)."
+            "text": "Des points d’étape pour affiner la stratégie, prioriser les opportunités et définir ensemble les suites à donner (montage de dossiers, note d’opportunité, etc.)."
           }
-        ]
+        ],
+        "hidden": "non",
+        "subtitle": ""
       },
       {
         "type": "cta",
         "title": "Prêt à lancer votre Veille continue ?",
-        "text": "Nos consultants analysent votre PPI et vos projets pour construire une stratégie de financement proactive et durable.",
+        "text": "Nos consultants analysent votre plan pluriannuel d'investissement (PPI) et/ou vos projets pour construire une stratégie de financement proactive et durable.",
         "primaryLabel": "Nous contacter →",
         "primaryHref": "contact/",
         "secondaryLabel": "Tester d'abord avec une Note d'opportunité →",
-        "secondaryHref": "optimaides-subventions/"
+        "secondaryHref": "optimaides-subventions/",
+        "hidden": "non"
       },
       {
         "type": "compare",
@@ -385,13 +401,16 @@
         "buttonALabel": "Découvrir la Note d'opportunité →",
         "buttonAHref": "optimaides-subventions/",
         "titleB": "Veille continue",
-        "itemsB": "Accompagnement continu\nPPI & projets multiples\nAlertes régulières\nStratégie long terme\nRelation continue",
+        "itemsB": "Accompagnement continu\nPlan pluriannuel d'investissement (PPI) & projets multiples\nAlertes régulières\nStratégie long terme\nRelation continue",
         "buttonBLabel": "Lancer ma Veille continue →",
         "buttonBHref": "contact/",
         "highlight": "b",
-        "highlightLabel": "Stratégie long terme"
+        "highlightLabel": "Stratégie long terme",
+        "hidden": "non"
       }
-    ]
+    ],
+    "seoTitle": "",
+    "seoDescription": ""
   },
   {
     "slug": "gestion-des-aides",
@@ -1034,9 +1053,25 @@
           {
             "kind": "liste",
             "title": "📌 Quand choisir la Note d'opportunité ?",
-            "items": "Vous avez un projet précis mais n'êtes pas sûr qu'il soit éligible à des aides\nVous souhaitez tester le potentiel avant d'investir du temps en montage de dossier\nVous avez besoin d'une réponse rapide pour argumenter un plan de financement en interne\nVous hésitez à vous engager dans une Veille continue sans connaître le potentiel"
+            "items": "Vous avez un projet précis mais n'êtes pas sûr qu'il soit éligible à des aides\nVous souhaitez tester le potentiel avant d'investir du temps en montage de dossier\nVous avez besoin d'une réponse rapide pour argumenter un plan de financement en interne\nVous hésitez à vous engager dans une veille continue sans avoir préalablement expérimenté notre accompagnement ou externalisé votre recherche de financements.",
+            "color": "",
+            "tag": "",
+            "statValue": "",
+            "statSuffix": "",
+            "statLabel": "",
+            "colA": "",
+            "colB": "",
+            "items2": "",
+            "linkLabel": "",
+            "linkHref": ""
           }
-        ]
+        ],
+        "hidden": "non",
+        "eyebrow": "",
+        "noteLabel": "",
+        "noteText": "",
+        "noteLinkLabel": "",
+        "noteLinkHref": ""
       },
       {
         "type": "steps",
@@ -1063,7 +1098,9 @@
             "title": "Décision éclairée pour la suite",
             "text": "Fort de cette analyse, vous choisissez en toute connaissance de cause : montage de dossier, Veille continue, ou les deux."
           }
-        ]
+        ],
+        "hidden": "non",
+        "subtitle": ""
       },
       {
         "type": "cta",
@@ -1072,7 +1109,8 @@
         "primaryLabel": "Demander une Note d'opportunité →",
         "primaryHref": "contact/",
         "secondaryLabel": "Découvrir la Veille continue →",
-        "secondaryHref": "veille-personnalisee/"
+        "secondaryHref": "veille-personnalisee/",
+        "hidden": "non"
       },
       {
         "type": "compare",
@@ -1089,8 +1127,11 @@
         "buttonBLabel": "Découvrir la Veille continue →",
         "buttonBHref": "veille-personnalisee/",
         "highlight": "b",
-        "highlightLabel": "Stratégie long terme"
+        "highlightLabel": "Stratégie long terme",
+        "hidden": "non"
       }
-    ]
+    ],
+    "seoTitle": "",
+    "seoDescription": ""
   }
 ]

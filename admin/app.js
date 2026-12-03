@@ -68,6 +68,100 @@ async function fetchJSON(path) {
 // navigation.json / pages.json peuvent ne pas encore exister en ligne (première
 // publication après cette mise à jour) : on repart alors des valeurs par défaut
 // des gabarits, identiques au site actuel.
+// --- Plusieurs éditeurs, plusieurs onglets : ne jamais écraser une publication ---
+// L'admin retient la version publiée de chaque fichier de données au moment
+// où elle l'a chargée (contenu + ETag S3). À la publication, si quelqu'un
+// d'autre a publié entre-temps, les deux séries de modifications sont
+// fusionnées au lieu que l'une écrase l'autre ; l'écriture elle-même est
+// conditionnelle (If-Match) pour fermer la fenêtre restante.
+const DATA_FILES = {
+  'data/guide-articles.json': 'guideArticles',
+  'data/evenements.json': 'events',
+  'data/expertises.json': 'expertises',
+  'data/secteurs.json': 'secteurs',
+  'data/homepage.json': 'homepage',
+  'data/navigation.json': 'navigation',
+  'data/pages.json': 'content',
+};
+const MIGRATION_OF = { 'data/homepage.json': 'homepage', 'data/navigation.json': 'navigation', 'data/pages.json': 'pages' };
+const LIST_MIGRATION_OF = { 'data/expertises.json': 'expertises', 'data/secteurs.json': 'secteurs' };
+
+const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const canonical = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x));
+const same = (a, b) => canonical(a) === canonical(b);
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const keyedBySlug = arr => Array.isArray(arr) && arr.length > 0 && arr.every(x => isObj(x) && typeof x.slug === 'string');
+
+// base : version publiée de départ ; mine : version de l'éditeur ;
+// theirs : version publiée entre-temps. Ce qui n'a changé que d'un côté est
+// repris tel quel ; si le même élément a changé des deux côtés, la version
+// de l'éditeur est gardée et le conflit est signalé.
+function merge3(base, mine, theirs, path, conflicts) {
+  if (same(mine, base)) return clone(theirs);
+  if (same(theirs, base) || same(mine, theirs)) return clone(mine);
+  if (isObj(mine) && isObj(theirs)) {
+    const out = {};
+    const b = isObj(base) ? base : {};
+    for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+      const v = merge3(b[k], mine[k], theirs[k], path ? `${path}.${k}` : k, conflicts);
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  if ((keyedBySlug(mine) || keyedBySlug(theirs)) && Array.isArray(mine) && Array.isArray(theirs)) {
+    const bySlug = a => new Map((Array.isArray(a) ? a : []).map(x => [x.slug, x]));
+    const B = bySlug(base), M = bySlug(mine), T = bySlug(theirs);
+    const out = [];
+    for (const x of mine) {
+      if (!T.has(x.slug) && B.has(x.slug) && same(x, B.get(x.slug))) continue; // supprimé par l'autre, inchangé ici
+      const v = T.has(x.slug) ? merge3(B.get(x.slug), x, T.get(x.slug), `${path}[${x.slug}]`, conflicts) : x;
+      out.push(clone(v));
+    }
+    for (const x of theirs) {
+      if (M.has(x.slug)) continue;
+      if (B.has(x.slug) && same(x, B.get(x.slug))) continue; // supprimé ici, inchangé chez l'autre
+      out.push(clone(x)); // ajouté (ou modifié) par l'autre
+    }
+    return out;
+  }
+  conflicts.push(path || '(racine)');
+  return clone(mine);
+}
+
+function migratedCopy(file, data) {
+  const copy = clone(data);
+  if (MIGRATION_OF[file]) migrate(MIGRATION_OF[file], copy);
+  if (LIST_MIGRATION_OF[file]) migrateList(LIST_MIGRATION_OF[file], copy);
+  return copy;
+}
+
+const normEtag = e => (e ? e.replace(/^W\//, '') : e);
+
+async function fetchJSONMeta(path) {
+  const res = await fetch(`${config.siteUrl}/${path}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) return { data: null, etag: null, missing: res.status === 403 || res.status === 404 };
+  // CloudFront marque l'ETag comme « faible » (W/"…") quand il compresse la
+  // réponse ; S3 attend l'ETag fort pour l'écriture conditionnelle.
+  return { data: await res.json(), etag: normEtag(res.headers.get('ETag')) };
+}
+
+// Avant de publier : intègre ce qui a été publié depuis le chargement de l'admin.
+async function mergeRemoteChanges() {
+  const merged = [], conflicts = [];
+  for (const [file, key] of Object.entries(DATA_FILES)) {
+    const remote = await fetchJSONMeta(file);
+    if (!remote.data || !remote.etag || remote.etag === state.etags[file]) continue;
+    const theirs = migratedCopy(file, remote.data);
+    const before = conflicts.length;
+    state[key] = merge3(state.base[file], state[key], theirs, file.replace(/^data\/|\.json$/g, ''), conflicts);
+    state.base[file] = theirs;
+    state.etags[file] = remote.etag;
+    merged.push(file);
+    if (conflicts.length > before) console.warn('Conflits', file, conflicts.slice(before));
+  }
+  return { merged, conflicts };
+}
+
 async function fetchJSONOrDefault(path, fallback) {
   try {
     return await fetchJSON(path);
@@ -700,15 +794,14 @@ export async function mountAdmin(root, { user, credentials, signOut, reauth }) {
   root.innerHTML = `<div class="admin-login"><p>Chargement des données…</p></div>`;
 
   try {
-    const [guideArticles, events, expertises, secteurs, homepage, navigation, content] = await Promise.all([
-      fetchJSON('data/guide-articles.json'),
-      fetchJSON('data/evenements.json'),
-      fetchJSON('data/expertises.json'),
-      fetchJSON('data/secteurs.json'),
-      fetchJSON('data/homepage.json'),
-      fetchJSONOrDefault('data/navigation.json', DEFAULT_NAVIGATION),
-      fetchJSONOrDefault('data/pages.json', DEFAULT_CONTENT),
-    ]);
+    const files = Object.keys(DATA_FILES);
+    const metas = await Promise.all(files.map(fetchJSONMeta));
+    const fallbacks = { 'data/navigation.json': DEFAULT_NAVIGATION, 'data/pages.json': DEFAULT_CONTENT };
+    metas.forEach((m, i) => {
+      if (!m.data && !fallbacks[files[i]]) throw new Error(`Impossible de charger ${files[i]}`);
+    });
+    const [guideArticles, events, expertises, secteurs, homepage, navigation, content] = metas.map((m, i) => m.data || clone(fallbacks[files[i]]));
+    state.etags = Object.fromEntries(files.map((f, i) => [f, metas[i].etag]));
     state.navigation = navigation;
     state.content = content;
     state.guideArticles = guideArticles;
@@ -722,6 +815,8 @@ export async function mountAdmin(root, { user, credentials, signOut, reauth }) {
     migrateList('secteurs', secteurs);
     state.homepage = homepage;
     state.originalPageSlugs = new Set([...guideArticles, ...expertises, ...secteurs].map(x => x.slug));
+    // Version de départ (après migrations) : référence des fusions.
+    state.base = Object.fromEntries(Object.entries(DATA_FILES).map(([f, k]) => [f, clone(state[k])]));
     state.originalPartnerImages = new Set((homepage.partners || []).map(p => p.image).filter(Boolean));
   } catch (err) {
     root.innerHTML = `<div class="admin-login"><p class="admin-error">Erreur de chargement : ${escapeHtml(err.message)}</p></div>`;
@@ -747,7 +842,19 @@ function offerDraftRestore(root, signOut) {
     <button type="button" class="btn btn-primary btn--small" id="draft-restore">Restaurer</button>
     <button type="button" class="btn btn--small" id="draft-discard">Ignorer</button>`;
   document.getElementById('draft-restore').addEventListener('click', () => {
-    Object.assign(state, draft.data);
+    if (!draft.base) {
+      if (!confirm('Ce brouillon date d’une ancienne version de l’admin : le restaurer remplacera tout ce qui a été publié depuis. Continuer ?')) return;
+      Object.assign(state, draft.data);
+    } else {
+      // Fusion : seules les modifications du brouillon sont reprises, ce qui a
+      // été publié depuis (par vous ou quelqu'un d'autre) est conservé.
+      const conflicts = [];
+      for (const [file, key] of Object.entries(DATA_FILES)) {
+        if (!(key in draft.data)) continue;
+        state[key] = merge3(draft.base[file], draft.data[key], state[key], file.replace(/^data\/|\.json$/g, ''), conflicts);
+      }
+      if (conflicts.length) console.warn('Conflits à la restauration', conflicts);
+    }
     state.dirty = true;
     render(root, signOut);
   });
@@ -858,6 +965,7 @@ function render(root, signOut) {
 const DRAFT_KEY = 'ft-admin-draft-v1';
 const draftPayload = () => ({
   savedAt: Date.now(),
+  base: state.base,
   data: {
     guideArticles: state.guideArticles, events: state.events, expertises: state.expertises,
     secteurs: state.secteurs, homepage: state.homepage, navigation: state.navigation, content: state.content,
@@ -2426,6 +2534,8 @@ async function publish(root, signOut) {
       responseChecksumValidation: 'WHEN_REQUIRED',
     });
 
+    // Quelqu'un a publié depuis l'ouverture de l'admin ? On fusionne d'abord.
+    const sync = await mergeRemoteChanges();
     const pages = currentPages();
     const broken = findBrokenLinks(pages);
     if (broken.size) {
@@ -2491,13 +2601,18 @@ async function publish(root, signOut) {
       'data/pages.json': state.content,
     };
     for (const [key, value] of Object.entries(dataFiles)) {
-      await s3.send(new PutObjectCommand({
+      const res = await s3.send(new PutObjectCommand({
         Bucket: config.bucket,
         Key: key,
         Body: JSON.stringify(value, null, 2),
         ContentType: 'application/json',
         CacheControl: 'no-cache',
+        // n'écrit que si personne n'a publié ce fichier depuis notre lecture
+        ...(state.etags[key] ? { IfMatch: state.etags[key] } : {}),
       }));
+      // ETag de la version écrite (si le navigateur ne le voit pas, on le relit)
+      state.etags[key] = res && res.ETag ? normEtag(res.ETag) : (await fetchJSONMeta(key)).etag;
+      state.base[key] = clone(value);
       tick();
     }
 
@@ -2528,6 +2643,10 @@ async function publish(root, signOut) {
     clearLocalDraft();
     updateDirtyBadge();
 
+    const mergedNote = sync.merged.length
+      ? ` Des modifications publiées entre-temps (par quelqu'un d'autre ou dans un autre onglet) ont été conservées et combinées avec les vôtres${sync.conflicts.length ? ` ; ${sync.conflicts.length} élément(s) modifié(s) des deux côtés : votre version a été gardée (${sync.conflicts.slice(0, 3).join(', ')}${sync.conflicts.length > 3 ? '…' : ''})` : ''}.`
+      : '';
+    state.lastMergeNote = mergedNote;
     setStatus(statusEl, 'Publié. Invalidation du cache CloudFront…', 'progress');
     try {
       const { CloudFrontClient, CreateInvalidationCommand } = await import('https://cdn.jsdelivr.net/npm/@aws-sdk/client-cloudfront@3/+esm');
@@ -2539,13 +2658,19 @@ async function publish(root, signOut) {
           Paths: { Quantity: 1, Items: ['/*'] },
         },
       }));
-      setStatus(statusEl, 'Publié — les changements sont visibles immédiatement.', 'ok');
+      setStatus(statusEl, 'Publié — les changements sont visibles immédiatement.' + (state.lastMergeNote || ''), 'ok');
     } catch (cfErr) {
-      setStatus(statusEl, 'Publié — le cache n’a pas pu être vidé automatiquement (droits manquants), les changements apparaîtront d’ici quelques minutes.', 'ok');
+      setStatus(statusEl, 'Publié — le cache n’a pas pu être vidé automatiquement (droits manquants), les changements apparaîtront d’ici quelques minutes.' + (state.lastMergeNote || ''), 'ok');
       console.warn(cfErr);
     }
   } catch (err) {
     console.error(err);
+    if ((err && (err.name === 'PreconditionFailed' || err.$metadata?.httpStatusCode === 412)) && !publish.retrying) {
+      publish.retrying = true;
+      btn.disabled = false;
+      try { await publish(root, signOut); } finally { publish.retrying = false; }
+      return;
+    }
     if (/SESSION_EXPIRED|login token|token expired|NotAuthorized/i.test(String(err && err.message))) {
       // Session expirée : rien n'est perdu, le brouillon est gardé dans le
       // navigateur et proposé à la restauration après reconnexion.

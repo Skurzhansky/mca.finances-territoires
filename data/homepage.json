@@ -2,7 +2,7 @@
   "heroTitle": "Concrétisez vos projets",
   "heroLead": "Identifiez et sécurisez les financements nécessaires à leur réalisation.",
   "ctaLabel": "En savoir plus →",
-  "heroStatValue": "1,2 Md€",
+  "heroStatValue": "1,2 Mb€",
   "heroStatLabel": "mobilisés pour nos clients",
   "heroPhotos": {
     "big": "images/banque-de-france.webp",
@@ -15,19 +15,19 @@
   "clientTypes": [
     {
       "slug": "collectivites-epci",
-      "label": "Collectivité\n& EPCI"
+      "label": "Collectivités\n& EPCI"
     },
     {
       "slug": "etablissements-de-sante-publics-non-lucratifs",
-      "label": "Santé\n(non lucratif)"
+      "label": "Établissements de santé\n(non lucratif)"
     },
     {
       "slug": "structures-medico-sociales",
-      "label": "Médico-Social\n& Social"
+      "label": "Établissements médico-sociaux & sociaux"
     },
     {
       "slug": "entreprises-publiques-locales-epl",
-      "label": "Entreprise\nPublique Locale"
+      "label": "Entreprises Publiques Locales"
     },
     {
       "slug": "logement-social",
@@ -35,11 +35,11 @@
     },
     {
       "slug": "sdis-service-de-secours",
-      "label": "SDIS & Service\nde secours"
+      "label": "SDIS & Services\nde secours"
     },
     {
       "slug": "entreprise",
-      "label": "Entreprise\nprivée"
+      "label": "Entreprises\nprivées"
     }
   ],
   "introTitle": "L'ingénierie financière pour mener à bien vos projets",
@@ -47,15 +47,27 @@
   "introCards": [
     {
       "title": "Expertise",
-      "text": "Des consultants alliant expertise territoriale et sectorielle, rompus à l'exercice de recherche de financement qui capitalisent sur des centaines de dossiers de demande montés."
+      "text": "Des consultants alliant expertise territoriale et sectorielle, rompus à l'exercice de recherche de financement qui capitalisent sur des centaines de dossiers de demande montés.",
+      "tag": "",
+      "items": [],
+      "linkLabel": "",
+      "linkHref": ""
     },
     {
       "title": "Adaptation",
-      "text": "Une approche sur mesure, adaptée à vos besoins et enjeux."
+      "text": "Une approche sur mesure, adaptée à vos besoins et enjeux.",
+      "tag": "",
+      "items": [],
+      "linkLabel": "",
+      "linkHref": ""
     },
     {
       "title": "Sécurisation",
-      "text": "20 ans d'expertise dans la mobilisation de financements pour des projets à vocation publique, privée et associative. Un accompagnement complet, de la veille au suivi des financements obtenus."
+      "text": "20 ans d'expertise dans la mobilisation de financements pour des projets à vocation publique, privée et associative. Un accompagnement complet, de la veille au suivi des financements obtenus.",
+      "tag": "",
+      "items": [],
+      "linkLabel": "",
+      "linkHref": ""
     }
   ],
   "testimonial": {
@@ -98,15 +110,18 @@
   "partners": [
     {
       "image": "images/grant-thornton.png",
-      "alt": "Grant Thornton"
+      "alt": "Grant Thornton",
+      "_uid": "pzkjktw"
     },
     {
       "image": "images/ecofinance-groupe.png",
-      "alt": "Eco Finance Groupe"
+      "alt": "Eco Finance Groupe",
+      "_uid": "pef6lhc"
     },
     {
       "image": "images/andsis.png",
-      "alt": "ANDSIS"
+      "alt": "ANDSIS",
+      "_uid": "paqygfb"
     }
   ],
   "faqTitle": "FAQ",
@@ -118,7 +133,708 @@
     "Comment fonctionne Optim Aides & Subventions ?",
     "Qu'est-ce qu'un outil SaaS ?"
   ],
-  "_v": 5,
+  "seoTitle": "",
+  "seoDescription": "",
+  "finboost": {
+    "title": "Nos experts, amplifiés par",
+    "consultantLabel": "Le consultant — au cœur de votre accompagnement",
+    "consultantText": "Votre interlocuteur est avant tout un **expert métier** — ancien instructeur régional, spécialiste des financements européens, en philanthropie ou en ingénierie territoriale. C'est sa connaissance fine des dispositifs, des financeurs et des critères d'attribution qui fait la différence sur chaque dossier.",
+    "consultantBullets": [
+      "Expert dédié",
+      "Expertise sectorielle et réglementaire",
+      "Votre consultant, point de contact unique avec les guichets",
+      "Accompagnement de A à Z"
+    ],
+    "toolLabel": "FinBoost — notre outil innovant interne",
+    "toolText": "Votre consultant s'appuie sur **FinBoost**, notre plateforme propriétaire mise à jour en continu par une équipe d’une vingtaine de personnes, appuyée par des technologies web innovantes, pour ne laisser passer aucune opportunité.",
+    "features": [
+      {
+        "title": "+19 000 dispositifs",
+        "text": "Nationaux et européens"
+      },
+      {
+        "title": "Moteur multicritères",
+        "text": "Territoire, statut, +80 thématiques croisées"
+      },
+      {
+        "title": "Alertes personnalisées",
+        "text": "Notification dès qu'une aide s'ouvre sur vos projets"
+      },
+      {
+        "title": "~1 500 sources privées",
+        "text": "Fondations et fonds de dotation mis à jour quotidiennement"
+      }
+    ],
+    "panelBadge": "Plateforme expert — temps réel",
+    "panelCaption": "Outil interne de nos consultants",
+    "panelValue": "19 000+",
+    "panelValueLabel": "dispositifs ↑ continu",
+    "sideLabel": "Sources privées",
+    "sideValue": "~1 500",
+    "sideText": "fondations & fonds",
+    "primaryLabel": "Parler à un expert →",
+    "primaryHref": "contact/",
+    "secondaryLabel": "Notre approche conseil",
+    "secondaryHref": "finances-et-territoires/"
+  },
+  "coverage": {
+    "eyebrow": "Baromètre des aides et subventions en France",
+    "title": "Une couverture nationale exhaustive",
+    "text": "Survolez un département pour découvrir le nombre de dispositifs disponibles — nos experts veillent sur l'ensemble du territoire national, y compris les DROM-COM.",
+    "cards": [
+      {
+        "value": "19 000",
+        "suffix": "+",
+        "text": "dispositifs référencés\nà l’échelle nationale"
+      },
+      {
+        "value": "100",
+        "suffix": "%",
+        "text": "du territoire couvert\nDROM-COM inclus"
+      },
+      {
+        "value": "~1 500",
+        "suffix": "",
+        "text": "sources de financements privés\nfondations & fonds de dotation"
+      }
+    ],
+    "hqLabel": "Moyenne nationale",
+    "hqValue": "3 000",
+    "hqText": "dispositifs disponibles\npar département, en moyenne",
+    "hqRegion": "",
+    "regions": [
+      {
+        "id": "d-01",
+        "name": "Ain (01)",
+        "count": ""
+      },
+      {
+        "id": "d-02",
+        "name": "Aisne (02)",
+        "count": ""
+      },
+      {
+        "id": "d-03",
+        "name": "Allier (03)",
+        "count": ""
+      },
+      {
+        "id": "d-04",
+        "name": "Alpes-de-Haute-Provence (04)",
+        "count": ""
+      },
+      {
+        "id": "d-05",
+        "name": "Hautes-Alpes (05)",
+        "count": ""
+      },
+      {
+        "id": "d-06",
+        "name": "Alpes-Maritimes (06)",
+        "count": ""
+      },
+      {
+        "id": "d-07",
+        "name": "Ardèche (07)",
+        "count": ""
+      },
+      {
+        "id": "d-08",
+        "name": "Ardennes (08)",
+        "count": ""
+      },
+      {
+        "id": "d-09",
+        "name": "Ariège (09)",
+        "count": ""
+      },
+      {
+        "id": "d-10",
+        "name": "Aube (10)",
+        "count": ""
+      },
+      {
+        "id": "d-11",
+        "name": "Aude (11)",
+        "count": ""
+      },
+      {
+        "id": "d-12",
+        "name": "Aveyron (12)",
+        "count": ""
+      },
+      {
+        "id": "d-13",
+        "name": "Bouches-du-Rhône (13)",
+        "count": ""
+      },
+      {
+        "id": "d-14",
+        "name": "Calvados (14)",
+        "count": ""
+      },
+      {
+        "id": "d-15",
+        "name": "Cantal (15)",
+        "count": ""
+      },
+      {
+        "id": "d-16",
+        "name": "Charente (16)",
+        "count": ""
+      },
+      {
+        "id": "d-17",
+        "name": "Charente-Maritime (17)",
+        "count": ""
+      },
+      {
+        "id": "d-18",
+        "name": "Cher (18)",
+        "count": ""
+      },
+      {
+        "id": "d-19",
+        "name": "Corrèze (19)",
+        "count": ""
+      },
+      {
+        "id": "d-21",
+        "name": "Côte-d'Or (21)",
+        "count": ""
+      },
+      {
+        "id": "d-22",
+        "name": "Côtes-d'Armor (22)",
+        "count": ""
+      },
+      {
+        "id": "d-23",
+        "name": "Creuse (23)",
+        "count": ""
+      },
+      {
+        "id": "d-24",
+        "name": "Dordogne (24)",
+        "count": ""
+      },
+      {
+        "id": "d-25",
+        "name": "Doubs (25)",
+        "count": ""
+      },
+      {
+        "id": "d-26",
+        "name": "Drôme (26)",
+        "count": ""
+      },
+      {
+        "id": "d-27",
+        "name": "Eure (27)",
+        "count": ""
+      },
+      {
+        "id": "d-28",
+        "name": "Eure-et-Loir (28)",
+        "count": ""
+      },
+      {
+        "id": "d-29",
+        "name": "Finistère (29)",
+        "count": ""
+      },
+      {
+        "id": "d-2A",
+        "name": "Corse-du-Sud (2A)",
+        "count": ""
+      },
+      {
+        "id": "d-2B",
+        "name": "Haute-Corse (2B)",
+        "count": ""
+      },
+      {
+        "id": "d-30",
+        "name": "Gard (30)",
+        "count": ""
+      },
+      {
+        "id": "d-31",
+        "name": "Haute-Garonne (31)",
+        "count": ""
+      },
+      {
+        "id": "d-32",
+        "name": "Gers (32)",
+        "count": ""
+      },
+      {
+        "id": "d-33",
+        "name": "Gironde (33)",
+        "count": ""
+      },
+      {
+        "id": "d-34",
+        "name": "Hérault (34)",
+        "count": ""
+      },
+      {
+        "id": "d-35",
+        "name": "Ille-et-Vilaine (35)",
+        "count": ""
+      },
+      {
+        "id": "d-36",
+        "name": "Indre (36)",
+        "count": ""
+      },
+      {
+        "id": "d-37",
+        "name": "Indre-et-Loire (37)",
+        "count": ""
+      },
+      {
+        "id": "d-38",
+        "name": "Isère (38)",
+        "count": ""
+      },
+      {
+        "id": "d-39",
+        "name": "Jura (39)",
+        "count": ""
+      },
+      {
+        "id": "d-40",
+        "name": "Landes (40)",
+        "count": ""
+      },
+      {
+        "id": "d-41",
+        "name": "Loir-et-Cher (41)",
+        "count": ""
+      },
+      {
+        "id": "d-42",
+        "name": "Loire (42)",
+        "count": ""
+      },
+      {
+        "id": "d-43",
+        "name": "Haute-Loire (43)",
+        "count": ""
+      },
+      {
+        "id": "d-44",
+        "name": "Loire-Atlantique (44)",
+        "count": ""
+      },
+      {
+        "id": "d-45",
+        "name": "Loiret (45)",
+        "count": ""
+      },
+      {
+        "id": "d-46",
+        "name": "Lot (46)",
+        "count": ""
+      },
+      {
+        "id": "d-47",
+        "name": "Lot-et-Garonne (47)",
+        "count": ""
+      },
+      {
+        "id": "d-48",
+        "name": "Lozère (48)",
+        "count": ""
+      },
+      {
+        "id": "d-49",
+        "name": "Maine-et-Loire (49)",
+        "count": ""
+      },
+      {
+        "id": "d-50",
+        "name": "Manche (50)",
+        "count": ""
+      },
+      {
+        "id": "d-51",
+        "name": "Marne (51)",
+        "count": ""
+      },
+      {
+        "id": "d-52",
+        "name": "Haute-Marne (52)",
+        "count": ""
+      },
+      {
+        "id": "d-53",
+        "name": "Mayenne (53)",
+        "count": ""
+      },
+      {
+        "id": "d-54",
+        "name": "Meurthe-et-Moselle (54)",
+        "count": ""
+      },
+      {
+        "id": "d-55",
+        "name": "Meuse (55)",
+        "count": ""
+      },
+      {
+        "id": "d-56",
+        "name": "Morbihan (56)",
+        "count": ""
+      },
+      {
+        "id": "d-57",
+        "name": "Moselle (57)",
+        "count": ""
+      },
+      {
+        "id": "d-58",
+        "name": "Nièvre (58)",
+        "count": ""
+      },
+      {
+        "id": "d-59",
+        "name": "Nord (59)",
+        "count": ""
+      },
+      {
+        "id": "d-60",
+        "name": "Oise (60)",
+        "count": ""
+      },
+      {
+        "id": "d-61",
+        "name": "Orne (61)",
+        "count": ""
+      },
+      {
+        "id": "d-62",
+        "name": "Pas-de-Calais (62)",
+        "count": ""
+      },
+      {
+        "id": "d-63",
+        "name": "Puy-de-Dôme (63)",
+        "count": ""
+      },
+      {
+        "id": "d-64",
+        "name": "Pyrénées-Atlantiques (64)",
+        "count": ""
+      },
+      {
+        "id": "d-65",
+        "name": "Hautes-Pyrénées (65)",
+        "count": ""
+      },
+      {
+        "id": "d-66",
+        "name": "Pyrénées-Orientales (66)",
+        "count": ""
+      },
+      {
+        "id": "d-67",
+        "name": "Bas-Rhin (67)",
+        "count": ""
+      },
+      {
+        "id": "d-68",
+        "name": "Haut-Rhin (68)",
+        "count": ""
+      },
+      {
+        "id": "d-69",
+        "name": "Rhône (69)",
+        "count": ""
+      },
+      {
+        "id": "d-70",
+        "name": "Haute-Saône (70)",
+        "count": ""
+      },
+      {
+        "id": "d-71",
+        "name": "Saône-et-Loire (71)",
+        "count": ""
+      },
+      {
+        "id": "d-72",
+        "name": "Sarthe (72)",
+        "count": ""
+      },
+      {
+        "id": "d-73",
+        "name": "Savoie (73)",
+        "count": ""
+      },
+      {
+        "id": "d-74",
+        "name": "Haute-Savoie (74)",
+        "count": ""
+      },
+      {
+        "id": "d-75",
+        "name": "Paris (75)",
+        "count": ""
+      },
+      {
+        "id": "d-76",
+        "name": "Seine-Maritime (76)",
+        "count": ""
+      },
+      {
+        "id": "d-77",
+        "name": "Seine-et-Marne (77)",
+        "count": ""
+      },
+      {
+        "id": "d-78",
+        "name": "Yvelines (78)",
+        "count": ""
+      },
+      {
+        "id": "d-79",
+        "name": "Deux-Sèvres (79)",
+        "count": ""
+      },
+      {
+        "id": "d-80",
+        "name": "Somme (80)",
+        "count": ""
+      },
+      {
+        "id": "d-81",
+        "name": "Tarn (81)",
+        "count": ""
+      },
+      {
+        "id": "d-82",
+        "name": "Tarn-et-Garonne (82)",
+        "count": ""
+      },
+      {
+        "id": "d-83",
+        "name": "Var (83)",
+        "count": ""
+      },
+      {
+        "id": "d-84",
+        "name": "Vaucluse (84)",
+        "count": ""
+      },
+      {
+        "id": "d-85",
+        "name": "Vendée (85)",
+        "count": ""
+      },
+      {
+        "id": "d-86",
+        "name": "Vienne (86)",
+        "count": ""
+      },
+      {
+        "id": "d-87",
+        "name": "Haute-Vienne (87)",
+        "count": ""
+      },
+      {
+        "id": "d-88",
+        "name": "Vosges (88)",
+        "count": ""
+      },
+      {
+        "id": "d-89",
+        "name": "Yonne (89)",
+        "count": ""
+      },
+      {
+        "id": "d-90",
+        "name": "Territoire de Belfort (90)",
+        "count": ""
+      },
+      {
+        "id": "d-91",
+        "name": "Essonne (91)",
+        "count": ""
+      },
+      {
+        "id": "d-92",
+        "name": "Hauts-de-Seine (92)",
+        "count": ""
+      },
+      {
+        "id": "d-93",
+        "name": "Seine-Saint-Denis (93)",
+        "count": ""
+      },
+      {
+        "id": "d-94",
+        "name": "Val-de-Marne (94)",
+        "count": ""
+      },
+      {
+        "id": "d-95",
+        "name": "Val-d'Oise (95)",
+        "count": ""
+      },
+      {
+        "id": "d-971",
+        "name": "Guadeloupe (971)",
+        "count": ""
+      },
+      {
+        "id": "d-972",
+        "name": "Martinique (972)",
+        "count": ""
+      },
+      {
+        "id": "d-973",
+        "name": "Guyane (973)",
+        "count": ""
+      },
+      {
+        "id": "d-974",
+        "name": "La Réunion (974)",
+        "count": ""
+      },
+      {
+        "id": "d-976",
+        "name": "Mayotte (976)",
+        "count": ""
+      }
+    ]
+  },
+  "projectCta": {
+    "title": "Vous nous présentez vos projets, nous évaluons leur potentiel. ",
+    "text": "Décrivez-nous votre projet pour un premier échange gratuit et sans engagement avec nos équipes. Nos experts identifient ensuite précisément les aides accessibles à votre structure.",
+    "primaryLabel": "Nous contacter →",
+    "primaryHref": "contact/",
+    "secondaryLabel": "Découvrir nos solutions →",
+    "secondaryHref": "detection-des-opportunites/"
+  },
+  "accompagnement": {
+    "eyebrow": "Notre accompagnement",
+    "title": "De la détection au pilotage des aides",
+    "text": "Un conseil stratégique expert à chaque étape du cycle de financement.",
+    "cards": [
+      {
+        "tag": "Détection des opportunités",
+        "title": "Veille continue & Note d'opportunité",
+        "text": "Identification de l'ensemble des aides mobilisables, pilotée par un expert — en continu ou sur un projet ciblé.",
+        "items": [
+          "+19 000 mesures de soutien référencées",
+          "Alertes et veille personnalisées par secteur",
+          "Détection des appels à projets des fondations",
+          "Cartographie des financements les plus pertinents pour votre projet"
+        ],
+        "linkLabel": "En savoir plus",
+        "linkHref": "detection-des-opportunites/"
+      },
+      {
+        "tag": "Mobilisation des aides",
+        "title": "Montage des dossiers",
+        "text": "Constitution et dépôt des dossiers d'aides françaises et européennes, par un expert expérimenté.",
+        "items": [
+          "Rédaction de la fiche projet et des dossiers de financement",
+          "Recensement des pièces administratives",
+          "Suivi de l'instruction des demandes",
+          "Principalement rémunéré au succès"
+        ],
+        "linkLabel": "En savoir plus",
+        "linkHref": "mobilisation-des-aides/"
+      },
+      {
+        "tag": "Pilotage des aides",
+        "title": "Gestion des aides obtenues",
+        "text": "Pilotage des demandes de paiement et accompagnement jusqu'au versement final.",
+        "items": [
+          "Suivi des échéances et montants à percevoir",
+          "Alertes personnalisées sur les échéances administratives et financières",
+          "Assistance à la liquidation",
+          "Appui aux bilans d'exécution (export et restitution projet par projet)"
+        ],
+        "linkLabel": "En savoir plus",
+        "linkHref": "gestion-des-aides/"
+      },
+      {
+        "tag": "Fonds privés / Mécénat",
+        "title": "Fonds de dotation & collecte de fonds privés",
+        "text": "De la création de votre fonds de dotation à la mobilisation de mécènes.",
+        "items": [
+          "Création et développement de fonds de dotation",
+          "Stratégie de mécénat et ciblage des mécènes",
+          "Recherche de mécènes et Identification des aides proposées par les fondations",
+          "~1 500 sources de financements privés"
+        ],
+        "linkLabel": "En savoir plus",
+        "linkHref": "fonds-prives-mecenat/"
+      }
+    ]
+  },
+  "about": {
+    "cardTitle": "Une expertise ancrée dans le terrain",
+    "cardText": "Fondé en 2019, BPCE Finances & Territoires est né d'un constat de terrain : pour nombre d'acteurs, la recherche de financements constitue un frein majeur — faute de moyens humains, de temps ou de compétences spécifiques, mais aussi face à un paysage d'aides particulièrement vaste et épars, difficile à appréhender sans expertise dédiée.",
+    "badge": "",
+    "stats": [
+      {
+        "value": "500",
+        "suffix": "+",
+        "label": "Structures accompagnées"
+      },
+      {
+        "value": "1,2",
+        "suffix": "Md€",
+        "label": "D'aides mobilisées"
+      },
+      {
+        "value": "2019",
+        "suffix": "",
+        "label": "Depuis notre création"
+      },
+      {
+        "value": "100",
+        "suffix": "%",
+        "label": "National + DROM-COM"
+      }
+    ],
+    "eyebrow": "Qui sommes-nous ?",
+    "title": "BPCE Finances & Territoires, votre partenaire de confiance",
+    "text": "Filiale du Groupe BPCE, basée à Bassens en Savoie, nous intervenons sur l'ensemble du territoire national auprès de collectivités, organismes de santé, acteurs du médico-social, bailleurs sociaux et entreprises.\n\nNotre approche allie expertise humaine et environnement de travail propriétaire pour maximiser les chances de succès à chaque étape.",
+    "values": [
+      {
+        "title": "Utilité",
+        "text": "solutions concrètes et efficaces"
+      },
+      {
+        "title": "Rigueur",
+        "text": "expertise pointue et méthode"
+      },
+      {
+        "title": "Confiance",
+        "text": "écoute, transparence, co-construction"
+      },
+      {
+        "title": "Ancrage",
+        "text": "territorial fort, interventions nationales"
+      },
+      {
+        "title": "Accompagnement",
+        "text": "de bout en bout"
+      },
+      {
+        "title": "Réseau",
+        "text": "Groupe BPCE"
+      }
+    ],
+    "buttonLabel": "En savoir plus →",
+    "buttonHref": "finances-et-territoires/"
+  },
   "reussites": {
     "eyebrow": "Réussites clients",
     "title": "Ils nous ont fait confiance",
@@ -168,5 +884,21 @@
         "icon": "person"
       }
     ]
+  },
+  "_v": 5,
+  "hero": {
+    "badge": "Filiale du Groupe BPCE",
+    "title": "Mobilisez les **aides et subventions** pour vos projets",
+    "text": "BPCE Finances & Territoires accompagne les acteurs publics et privés dans la détection, le montage et la gestion de leurs aides et subventions, en tenant compte de la diversité de leurs projets et de leurs enjeux.",
+    "primaryLabel": "→ Découvrir nos solutions",
+    "primaryHref": "detection-des-opportunites/",
+    "secondaryLabel": "→ Nous contacter",
+    "secondaryHref": "contact/",
+    "photos": {
+      "big": "images/hero-bibliotheque.jpg",
+      "top": "images/hero-poignee-de-main.jpg",
+      "bottom": "images/hero-sante-numerique.jpg",
+      "right": "images/hero-maison.jpg"
+    }
   }
 }

@@ -10,6 +10,11 @@ env:
   AWS_REGION: eu-west-3
   S3_BUCKET: site-finances-territoires
 
+# Un seul déploiement à la fois (jamais deux en parallèle sur le bucket).
+concurrency:
+  group: deploy-s3
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -24,46 +29,17 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # Le contenu publié depuis l'admin (data/*.json) fait foi : on le récupère
-      # avant de régénérer les pages pour ne pas l'écraser avec la version du dépôt.
-      - name: Récupérer le contenu publié depuis l'admin
-        run: aws s3 cp "s3://${S3_BUCKET}/data/" data/ --recursive --exclude "*" --include "*.json"
-
-      - name: Régénérer les pages statiques
+      - name: Préparer Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/generate-pages.mjs
 
-      # Les photos téléversées depuis l'admin n'existent que dans S3 : pas de --delete sur images/.
-      - name: Synchroniser vers S3
-        run: |
-          aws s3 sync . "s3://${S3_BUCKET}" \
-            --delete \
-            --exclude ".git/*" \
-            --exclude ".github/*" \
-            --exclude "images/*"
-          aws s3 sync images "s3://${S3_BUCKET}/images"
-
-      # HTML et JSON toujours revalidés par CloudFront : les publications de
-      # l'admin sont visibles sans invalidation de cache.
-      - name: En-têtes Cache-Control (HTML / JSON)
-        run: |
-          aws s3 cp . "s3://${S3_BUCKET}" --recursive \
-            --exclude "*" --include "*.html" --exclude ".git/*" --exclude ".github/*" \
-            --cache-control "no-cache" --content-type "text/html; charset=utf-8"
-          aws s3 cp data "s3://${S3_BUCKET}/data" --recursive \
-            --exclude "*" --include "*.json" \
-            --cache-control "no-cache" --content-type "application/json"
-          # Scripts et feuilles de style : revalidés à chaque visite (ETag),
-          # sinon un navigateur peut garder une ancienne admin ou d'anciens
-          # gabarits plusieurs jours après une mise à jour.
-          aws s3 cp . "s3://${S3_BUCKET}" --recursive \
-            --exclude "*" --include "*.js" --include "*.mjs" --exclude ".git/*" --exclude ".github/*" --exclude "node_modules/*" \
-            --cache-control "no-cache" --content-type "text/javascript; charset=utf-8"
-          aws s3 cp . "s3://${S3_BUCKET}" --recursive \
-            --exclude "*" --include "*.css" --exclude ".git/*" --exclude ".github/*" --exclude "node_modules/*" \
-            --cache-control "no-cache" --content-type "text/css; charset=utf-8"
+      # Le contenu publié depuis l'admin (data/*.json) n'est jamais écrasé :
+      # il est lu, les pages sont régénérées avec, et il n'est réécrit que si
+      # une migration l'exige, par écriture conditionnelle. Une publication
+      # pendant le déploiement est détectée et reprise (voir le script).
+      - name: Déployer sans écraser le contenu publié depuis l'admin
+        run: bash .github/scripts/deploy-site.sh
 
       - name: Invalider le cache CloudFront
         run: |
