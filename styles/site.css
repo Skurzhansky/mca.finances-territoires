@@ -82,7 +82,7 @@ section.section--muted { background: var(--canvas); }
   flex: none;
 }
 .brand--logo { text-decoration: none; }
-.brand--logo img { display: block; height: 42px; width: auto; }
+.brand--logo img { display: block; height: 36px; width: auto; margin: 3px 0; }
 
 .main-nav {
   display: flex;
@@ -1755,7 +1755,7 @@ section.section--muted { background: var(--canvas); }
 .rs-empty { text-align: center; color: var(--gf); padding: 32px 0; }
 .rs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .rs-card {
-  display: block; background: #fff; border-radius: 14px; padding: 32px;
+  display: flex; flex-direction: column; background: #fff; border-radius: 14px; padding: 32px;
   border: 1px solid rgba(186, 186, 218, .3); text-decoration: none; color: inherit;
   transition: transform .28s, box-shadow .28s;
 }
@@ -1767,7 +1767,29 @@ section.section--muted { background: var(--canvas); }
 }
 .rs-title { margin: 0 0 9px; font-size: 16px; font-weight: 700; color: var(--vp); line-height: 1.3; }
 .rs-text { margin: 0 0 14px; font-size: 13.5px; color: var(--gf); line-height: 1.65; }
-.rs-amount { font-size: 30px; font-weight: 700; color: var(--vp); line-height: 1; margin-bottom: 4px; }
+.rs-badge, .rs-bar { align-self: flex-start; }
+.rs-bar { align-self: stretch; }
+.rs-amount { margin-top: auto; padding-top: 6px; font-size: 30px; font-weight: 700; color: var(--vp); line-height: 1; margin-bottom: 4px; }
+.rs-caption { min-height: 2.6em; }
+.rs-card[hidden] { display: none; }
+
+/* Témoignages en carrousel */
+.rs-testi { padding: 8px 0 80px; }
+.rs-carousel { max-width: 860px; margin: 0 auto; }
+.rs-carousel__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 18px; outline: none; }
+.rs-carousel__track::-webkit-scrollbar { display: none; }
+.rs-carousel__track:focus-visible { box-shadow: 0 0 0 3px rgba(88, 29, 116, .25); }
+.rs-quote { flex: 0 0 100%; scroll-snap-align: start; margin: 0; padding: 44px 56px; background: var(--bg, #F7F4FA); border-radius: 18px; text-align: center; }
+.rs-quote blockquote { margin: 0 0 22px; font-size: 18px; line-height: 1.65; color: var(--vp); font-style: italic; }
+.rs-quote figcaption { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--gf); }
+.rs-quote figcaption strong { color: var(--vp); font-weight: 700; }
+.rs-carousel__nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
+.rs-carousel__btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gc); background: #fff; color: var(--vp); font-size: 22px; line-height: 1; cursor: pointer; }
+.rs-carousel__btn:hover { border-color: var(--vp); }
+.rs-carousel__dots { display: flex; gap: 8px; }
+.rs-carousel__dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: var(--gc); cursor: pointer; }
+.rs-carousel__dot.is-active { background: var(--vp); }
+@media (max-width: 640px) { .rs-quote { padding: 32px 24px; } .rs-quote blockquote { font-size: 16px; } }
 .rs-caption { font-size: 12.5px; color: var(--gf); }
 .project-cta--page { margin-top: 0; }
 @media (max-width: 1000px) { .rs-grid { grid-template-columns: 1fr 1fr; } }
@@ -2100,14 +2122,22 @@ section.section--muted { background: var(--canvas); }
 .mk-stats--2 { grid-template-columns: repeat(2, 1fr); max-width: 720px; margin: 0 auto; }
 
 /* Introduction avec certification (Qualiopi) */
-.mk-certif { align-items: center; }
+.mk-certif { align-items: start; grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; }
 .mk-certif__sub { margin: -6px 0 18px; font-size: 14px; font-weight: 600; color: var(--mg); }
 .mk-certif__cert { margin: 18px 0 0; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 10px 10px 0; font-size: 15px; font-weight: 700; color: var(--vp); line-height: 1.6; }
 .mk-certif__cert a { color: var(--vp); text-decoration: underline; }
-.mk-certif__card { background: #fff; border: 1px solid var(--gc); border-radius: 16px; padding: 28px; box-shadow: 0 12px 30px -20px rgba(88, 29, 116, .35); }
-.mk-certif__logo { display: block; width: 100%; max-width: 300px; height: auto; }
-.mk-certif__mention { margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: #2D2A6E; }
-@media (max-width: 900px) { .mk-certif__card { order: -1; } }
+.mk-certif__card { background: #fff; border: 1px solid var(--gc); border-radius: 12px; padding: 16px 18px; }
+.mk-certif__logo { display: block; width: 100%; max-width: 170px; height: auto; }
+.mk-certif__mention { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: #2D2A6E; }
+@media (max-width: 900px) { .mk-certif { grid-template-columns: 1fr; gap: 28px; } .mk-certif__card { order: -1; max-width: 320px; } }
+
+/* Formations : cartes centrées quand la ligne n'est pas pleine, pieds de carte alignés */
+.mk-courses-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.mk-courses-grid > .mk-course { flex: 0 1 calc((100% - 40px) / 3); min-width: 0; }
+.mk-course:not(:has(.mk-course__body)) .mk-course__head { flex: 1; }
+.mk-course__foot { margin-top: auto; }
+@media (max-width: 860px) { .mk-courses-grid > .mk-course { flex-basis: calc((100% - 20px) / 2); } }
+@media (max-width: 600px) { .mk-courses-grid > .mk-course { flex-basis: 100%; } }
 
 /* Verbatims */
 .mk-quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -2124,3 +2154,11 @@ section.section--muted { background: var(--canvas); }
 .mk-figure figcaption { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--gf); text-align: center; }
 .legal-body { padding-top: 48px; padding-bottom: 64px; }
 .legal-body .mk-figure { margin-bottom: 28px; }
+
+/* Pages légales : titres et listes saisis dans l'admin (## / ### / - ) */
+.legal-body h2 { font-size: 20px; font-weight: 600; margin: 40px 0 14px; }
+.legal-body h2:first-child { margin-top: 0; }
+.legal-body h3 { font-size: 16px; font-weight: 600; color: var(--purple-900); margin: 24px 0 10px; }
+.legal-body ul { margin: 0 0 20px; padding-left: 22px; color: var(--ink-soft); font-size: var(--body-size); line-height: var(--body-line); }
+.legal-body li { margin-bottom: 6px; }
+.legal-body a { color: var(--purple-700, #5b2a86); text-decoration: underline; overflow-wrap: anywhere; }

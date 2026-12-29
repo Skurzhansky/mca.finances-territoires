@@ -26,6 +26,46 @@ export function richText(str, base = '../') {
     .replace(/\r?\n/g, '<br>');
 }
 
+// Signature du pied de page : « AIDES & SUBVENTIONS » passe sous
+// « VOTRE PARTENAIRE » (retour à la ligne saisi dans l'admin respecté aussi).
+// Corps des pages légales : chaque paragraphe saisi dans l'admin ; « ## » en
+// tête = titre, « ### » = sous-titre, lignes commençant par « - » = liste.
+function legalBody(body) {
+  return (body || []).filter(x => String(x || '').trim()).map(t => {
+    const s = String(t).trim();
+    if (s.startsWith('### ')) return `<h3>${richText(s.slice(4))}</h3>`;
+    if (s.startsWith('## ')) return `<h2>${richText(s.slice(3))}</h2>`;
+    const lines = s.split(/\r?\n/);
+    if (lines.every(l => /^\s*[-•]\s+/.test(l))) return `<ul>${lines.map(l => `<li>${richText(l.replace(/^\s*[-•]\s+/, ''))}</li>`).join('')}</ul>`;
+    return `<p>${richText(s)}</p>`;
+  }).join('\n    ');
+}
+
+// Programmes des formations, par année. Format actuel : b.years = [{ year,
+// shown }] (une année masquée cache tous ses boutons d'un coup) et, sur chaque
+// formation, programs = [{ year, href, label }]. L'ancien format (programHref /
+// prevProgramHref + programYear / prevProgramYear) reste lu.
+export function coursePrograms(b) {
+  const hidden = new Set((b.years || []).filter(y => y && String(y.shown) === 'non').map(y => String(y.year).trim()));
+  const legacyPrevShown = b.showPrevPrograms !== 'non' && b.showPrevPrograms !== false;
+  const shownYear = y => !hidden.has(String(y || '').trim());
+  const programsOf = c => {
+    let list = Array.isArray(c.programs) ? c.programs.filter(x => x && x.href) : [];
+    if (!Array.isArray(c.programs)) {
+      if (c.programHref) list.push({ year: b.programYear || '', href: c.programHref, label: c.programLabel || '' });
+      if (c.prevProgramHref && legacyPrevShown) list.push({ year: b.prevProgramYear || '', href: c.prevProgramHref });
+    }
+    return list.slice().sort((x, y) => String(y.year || '').localeCompare(String(x.year || ''), 'fr', { numeric: true }));
+  };
+  return { shownYear, programsOf };
+}
+
+function footerTagline(t) {
+  const s = String(t).trim();
+  const lines = s.includes('\n') ? s.split(/\r?\n/) : s.replace(/^(votre partenaire)\s+/i, '$1\n').split('\n');
+  return lines.map(x => escapeHtml(x.trim())).filter(Boolean).join('<br>');
+}
+
 export const SECTIONS = {
   main:      { label: null },
   expertise: { label: 'Expertises et Solutions' },
@@ -54,9 +94,10 @@ export const BASE_PAGES = [
   { slug: 'donnees-personnelles', title: 'Données personnelles', section: 'main', type: 'custom' },
   { slug: 'cookies', title: 'Gestion des cookies', section: 'main', type: 'custom' },
   { slug: 'vigilance-fraude', title: 'Vigilance fraude', section: 'main', type: 'custom' },
+  { slug: 'accessibilite', title: 'Déclaration d’accessibilité', section: 'main', type: 'custom' },
 ];
 
-export const LEGAL_SLUGS = ['mentions-legales', 'donnees-personnelles', 'cookies', 'vigilance-fraude'];
+export const LEGAL_SLUGS = ['mentions-legales', 'donnees-personnelles', 'cookies', 'vigilance-fraude', 'accessibilite'];
 const LEGAL_PLACEHOLDER = ['[À COMPLÉTER — texte officiel à fournir par BPCE Finances & Territoires (service juridique / conformité)]'];
 
 // --- Gabarits partagés ---
@@ -183,7 +224,7 @@ export const DEFAULT_NAVIGATION = {
       { label: 'Données personnelles', href: 'donnees-personnelles/' },
       { label: 'Gestion des cookies', href: 'cookies/' },
       { label: 'Vigilance fraude', href: 'vigilance-fraude/' },
-      { label: 'Accessibilité : partiellement conforme', href: 'https://www.groupebpce.com/mentions-legales/accessibilite/' },
+      { label: 'Accessibilité : partiellement conforme', href: 'accessibilite/' },
     ],
     bottom: '© 2026 BPCE Finances & Territoires — Filiale du Groupe BPCE. Tous droits réservés.',
   },
@@ -457,7 +498,7 @@ export const DEFAULT_CONTENT = {
         { badge: 'Bailleur social — Île-de-France', title: 'Projet de friche', text: "Bailleur social accompagné 1 an pour le financement d'une ambitieuse opération de reconversion de friche.", amount: '2 M€', caption: 'mobilisés — 1 montage gagnant en 1 an', href: 'logement-social/', color: 'violet' },
       ],
       cta: { title: 'Votre projet peut être notre prochaine réussite', text: 'Échanges gratuits et sans engagement. Nos experts analysent votre situation.', label: '→ Nous contacter' },
-      testimonial: { meta: 'Témoignages', quote: '', cite: '', footnote: '' },
+      testimonialsEyebrow: 'Témoignages', testimonials: [],
       stats: [],
     },
     contact: {
@@ -529,6 +570,7 @@ export const DEFAULT_CONTENT = {
     'donnees-personnelles': { title: 'Données personnelles', lead: '', body: LEGAL_PLACEHOLDER },
     cookies: { title: 'Gestion des cookies', lead: '', body: LEGAL_PLACEHOLDER },
     'vigilance-fraude': { title: 'Vigilance fraude', lead: '', body: LEGAL_PLACEHOLDER },
+    accessibilite: { title: 'Déclaration d’accessibilité', lead: '', body: LEGAL_PLACEHOLDER },
   },
 };
 
@@ -599,7 +641,7 @@ export function header(pages, base = '../', navigation) {
   const homeHref = base || './';
   return `<header class="site-header">
   <div class="container site-header__inner">
-  <a class="brand brand--logo" href="${homeHref}"><img src="${base}images/logo-bpce.jpg" alt="BPCE Finances &amp; Territoires"></a>
+  <a class="brand brand--logo" href="${homeHref}"><img src="${base}images/logo-bpce-ft-header.png" alt="BPCE Finances &amp; Territoires" width="164" height="36"></a>
   <button type="button" class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
   <nav class="main-nav">${navDropdown(escapeHtml(h.expertisesLabel), filterMenu(h.expertisesMenu, pages), base)}
     <a href="${base}${h.reussitesHref}">${escapeHtml(h.reussitesLabel)}</a>${navDropdown(escapeHtml(h.aboutLabel), filterMenu(h.aboutMenu, pages), base)}
@@ -633,7 +675,7 @@ export function footer(pages, base = '../', navigation) {
   <div class="container footer-top">
     <div class="footer-about">
       <div class="footer-brand">${escapeHtml(f.brand)}</div>
-      ${f.tagline ? `<div class="footer-tagline">${escapeHtml(f.tagline)}</div>` : ''}
+      ${f.tagline ? `<div class="footer-tagline">${footerTagline(f.tagline)}</div>` : ''}
       <p>${richText(f.text, base)}</p>
       ${f.badgeLogo
         ? `<span class="footer-subsidiary footer-subsidiary--logo"><img src="${base}${escapeHtml(f.badgeLogo)}" alt="${escapeHtml(f.badgeLogoAlt || 'BPCE Finances & Territoires')}"></span>`
@@ -954,8 +996,7 @@ const BLOCK_RENDERERS = {
   </div>`,
 
   courses: b => {
-    const year = b.programYear || '', prevYear = b.prevProgramYear || '';
-    const showPrev = b.showPrevPrograms !== 'non' && b.showPrevPrograms !== false;
+    const { shownYear, programsOf } = coursePrograms(b);
     const items = (b.items || []).filter(c => c.title && !isHidden(c));
     return `${blockHeader(b)}
     ${b.qualiopiBadge || b.qualiopiText ? `<div class="mk-quali-block">
@@ -963,10 +1004,14 @@ const BLOCK_RENDERERS = {
       ${b.qualiopiText ? `<p class="mk-p">${richText(b.qualiopiText)}</p>` : ''}
       ${b.qualiopiLink ? `<a class="mk-offer__link" href="${escapeHtml(blockHref(b.qualiopiLink))}">${escapeHtml(b.qualiopiLinkLabel || 'Voir le certificat →')}</a>` : ''}
     </div>` : ''}
-    <div class="mk-grid mk-grid--3">
+    <div class="mk-courses-grid">
       ${items.map(c => {
-        const prog = c.programHref ? `<a class="mk-course__prog" href="${escapeHtml(blockHref(c.programHref))}" target="_blank" rel="noopener">${escapeHtml(c.programLabel || `En savoir + — programme${year ? ` ${year}` : ''}`)} →</a>` : '';
-        const prev = showPrev && c.prevProgramHref ? `<a class="mk-course__prev" href="${escapeHtml(blockHref(c.prevProgramHref))}" target="_blank" rel="noopener">Programme${prevYear ? ` ${prevYear}` : ' précédent'}</a>` : '';
+        // Programmes affichés : ceux des années non masquées, le plus récent
+        // en bouton principal (« En savoir + », exigé par Qualiopi).
+        const progs = programsOf(c).filter(x => x.href && shownYear(x.year));
+        const [main, ...older] = progs;
+        const prog = main ? `<a class="mk-course__prog" href="${escapeHtml(blockHref(main.href))}" target="_blank" rel="noopener">${escapeHtml(main.label || c.programLabel || `En savoir + — programme${main.year ? ` ${main.year}` : ''}`)} →</a>` : '';
+        const prev = older.map(x => `<a class="mk-course__prev" href="${escapeHtml(blockHref(x.href))}" target="_blank" rel="noopener">${escapeHtml(x.label || `Programme${x.year ? ` ${x.year}` : ''}`)}</a>`).join('');
         const contact = !prog && c.contactLabel ? `<a class="mk-course__prog" href="${escapeHtml(blockHref(c.contactHref || 'contact/'))}">${escapeHtml(c.contactLabel)} →</a>` : '';
         return `<div class="mk-course" style="${colorVar(c.color || b.color)}">
         <div class="mk-course__head">
@@ -1325,6 +1370,10 @@ ${ctaBand(content)}`;
       const cases = (c.cases || d.cases).filter(x => x.title || x.text);
       const cta = { ...d.cta, ...(c.cta || {}) };
       const counterValue = c.counterValue ?? d.counterValue;
+      // Témoignages en carrousel : liste « testimonials » ; l'ancien champ
+      // unique « testimonial » reste lu tant que la liste n'existe pas.
+      const testimonials = (Array.isArray(c.testimonials) ? c.testimonials : [c.testimonial]).filter(t => t && String(t.quote || '').trim() && !isHidden(t));
+      const testiEyebrow = c.testimonialsEyebrow ?? (testimonials[0] && testimonials[0].meta) ?? 'Témoignages';
       // Le badge de chaque cas suit le format « Type — Région » (ex. « Collectivité — Rhône ») :
       // on le ré-utilise pour les filtres plutôt que d'ajouter un champ dédié à saisir en double.
       const splitBadge = (badge) => {
@@ -1380,8 +1429,27 @@ ${ctaBand(content)}`;
       <p class="rs-empty" data-rs-empty hidden>Aucune réussite ne correspond à ces filtres pour le moment.</p>
     </div>
   </section>
+  ${testimonials.length ? `<section class="rs-testi" aria-roledescription="carrousel" aria-label="Témoignages">
+    <div class="container">
+      ${testiEyebrow ? `<div class="section-intro"><span class="section-eyebrow">${escapeHtml(testiEyebrow)}</span></div>` : ''}
+      <div class="rs-carousel" data-rs-carousel>
+        <div class="rs-carousel__track" data-rs-track tabindex="0">
+          ${testimonials.map((t, i) => `<figure class="rs-quote" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${testimonials.length}">
+            <blockquote>${richText(t.quote)}</blockquote>
+            ${t.cite || t.footnote ? `<figcaption>${t.cite ? `<strong>${escapeHtml(t.cite)}</strong>` : ''}${t.footnote ? `<span>${escapeHtml(t.footnote)}</span>` : ''}</figcaption>` : ''}
+          </figure>`).join('\n          ')}
+        </div>
+        ${testimonials.length > 1 ? `<div class="rs-carousel__nav">
+          <button type="button" class="rs-carousel__btn" data-rs-prev aria-label="Témoignage précédent">‹</button>
+          <div class="rs-carousel__dots">${testimonials.map((_, i) => `<button type="button" class="rs-carousel__dot${i ? '' : ' is-active'}" data-rs-dot="${i}" aria-label="Témoignage ${i + 1}"></button>`).join('')}</div>
+          <button type="button" class="rs-carousel__btn" data-rs-next aria-label="Témoignage suivant">›</button>
+        </div>` : ''}
+      </div>
+    </div>
+  </section>` : ''}
 </main>
 ${filters ? '<script src="../reussites-filtres.js" defer></script>' : ''}
+${testimonials.length > 1 ? '<script src="../temoignages-carrousel.js" defer></script>' : ''}
 ${cta.title ? `<section class="project-cta project-cta--page">
   <div class="project-cta__inner">
     <h2 class="project-cta__title">${escapeHtml(cta.title)}</h2>
@@ -1486,11 +1554,12 @@ ${cta.title ? `<section class="project-cta project-cta--page">
     case 'donnees-personnelles':
     case 'cookies':
     case 'vigilance-fraude':
+    case 'accessibilite':
       return `${photoHero(p, { eyebrow: c.eyebrow, title: c.headline || c.title, lead: c.lead, image: c.image })}
 <main class="container">
   <div class="article-body legal-body">
     ${c.bodyImage ? `<figure class="mk-figure"><img src="../${escapeHtml(c.bodyImage)}" alt="${escapeHtml(c.bodyImageAlt || '')}" loading="lazy">${c.bodyImageCaption ? `<figcaption>${richText(c.bodyImageCaption)}</figcaption>` : ''}</figure>` : ''}
-    ${(c.body || []).filter(Boolean).map(t => `<p>${richText(t)}</p>`).join('\n    ')}
+    ${legalBody(c.body)}
   </div>
 </main>`;
 
@@ -1534,7 +1603,7 @@ ${seoTags(p, site.content)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles/site.css?v=20261126d">
+<link rel="stylesheet" href="../styles/site.css?v=20261229a">
 </head>
 <body>
 
@@ -1673,11 +1742,6 @@ function renderFinboost(data) {
           <div class="fb-bars">${bars.map((h, i) => `<span style="height:${h}%"${i === 3 || i === 6 ? ' class="is-gold"' : ''}></span>`).join('')}</div>
           <div class="fb-panel__stat"><strong>${escapeHtml(f.panelValue)}</strong> <span>${escapeHtml(f.panelValueLabel)}</span></div>
         </div>
-        ${f.sideValue ? `<div class="fb-side">
-          <span>${escapeHtml(f.sideLabel)}</span>
-          <strong>${escapeHtml(f.sideValue)}</strong>
-          <span>${escapeHtml(f.sideText)}</span>
-        </div>` : ''}
       </div>
     </div>
   </section>`;
@@ -1750,7 +1814,7 @@ function renderAbout(data) {
         ${a.cardTitle ? `<h3 class="about-card__title">${escapeHtml(a.cardTitle)}</h3>` : ''}
         ${a.cardText ? `<p class="about-card__text">${richText(a.cardText, '')}</p>` : ''}
         ${a.badge ? `<span class="about-card__badge"><i></i>${escapeHtml(a.badge)}</span>` : ''}
-        ${(a.stats || []).some(x => x.value) ? `<div class="about-card__stats">
+        ${a.showStats === 'oui' && (a.stats || []).some(x => x.value) ? `<div class="about-card__stats">
           ${(a.stats || []).filter(x => x.value).map(x => `<div class="about-stat">
             <div class="about-stat__value">${escapeHtml(x.value)}${x.suffix ? `<small>${escapeHtml(x.suffix)}</small>` : ''}</div>
             <div class="about-stat__label">${escapeHtml(x.label)}</div>
@@ -1856,7 +1920,7 @@ ${metaTags(homepage?.seoTitle || `BPCE Finances & Territoires — ${String(homep
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/site.css?v=20261126d">
+<link rel="stylesheet" href="styles/site.css?v=20261229a">
 </head>
 <body>
 

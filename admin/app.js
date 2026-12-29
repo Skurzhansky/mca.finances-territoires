@@ -292,7 +292,7 @@ function renameSlugReferences(oldSlug, newSlug) {
 // Liens internes vers des pages qui n'existent pas, dans le site généré.
 function findBrokenLinks(pages) {
   const valid = new Set(pages.map(p => p.slug));
-  const statics = new Set(['styles', 'images', 'docs', 'admin', 'scripts', 'data']);
+  const statics = new Set(['styles', 'images', 'docs', 'documents', 'admin', 'scripts', 'data']);
   const broken = new Map();
   const scan = (html, from) => {
     for (const m of html.matchAll(/href="(?:\.\.\/)?([a-z0-9][a-z0-9-]*)\/(?:#[^"]*)?"/g)) {
@@ -568,7 +568,7 @@ async function loadMedia() {
     // Gabarits, scripts et feuilles de style du site : une image qu'ils
     // utilisent (ex. la carte de France chargée par france-map.js) ne doit
     // jamais pouvoir être supprimée depuis la médiathèque.
-    const texts = await Promise.all(['scripts/templates.mjs', 'styles/site.css', 'styles/tokens.css', 'styles/components.css', 'france-map.js', 'nav.js', 'reussites-carousel.js', 'reussites-filtres.js'].map(f =>
+    const texts = await Promise.all(['scripts/templates.mjs', 'styles/site.css', 'styles/tokens.css', 'styles/components.css', 'france-map.js', 'nav.js', 'reussites-carousel.js', 'reussites-filtres.js', 'temoignages-carrousel.js'].map(f =>
       fetch(`${config.siteUrl}/${f}`, { cache: 'no-store' }).then(r => (r.ok ? r.text() : ''))));
     staticText = texts.join('\n');
   } catch { /* ignoré : seules les données JSON servent alors au calcul d'usage */ }
@@ -734,6 +734,194 @@ async function renderMediaLibrary(content) {
   paint();
 }
 
+// ---------- Documents (PDF à adresse fixe) ----------
+// Comme dans WordPress : chaque PDF a une adresse stable
+// (…/documents/nom.pdf) ; « Remplacer » envoie un nouveau fichier sous la
+// même adresse, si bien que tous les liens existants (site, e-mails, réseaux)
+// mènent au nouveau PDF. Ces actions sont immédiates (sans « Publier ») et ne
+// concernent que le dossier documents/, que le déploiement ne touche jamais.
+
+const DOCS_PREFIX = 'documents/';
+
+async function s3Client() {
+  const mod = await import('https://cdn.jsdelivr.net/npm/@aws-sdk/client-s3@3/+esm');
+  const s3 = new mod.S3Client({
+    region: config.region,
+    credentials: state.credentials,
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  });
+  return { s3, ...mod };
+}
+
+async function loadDocuments() {
+  const { s3, ListObjectsV2Command } = await s3Client();
+  const items = [];
+  let token;
+  do {
+    const res = await s3.send(new ListObjectsV2Command({ Bucket: config.bucket, Prefix: DOCS_PREFIX, ContinuationToken: token }));
+    for (const o of res.Contents || []) {
+      if (/\.pdf$/i.test(o.Key)) items.push({ key: o.Key, size: o.Size, date: o.LastModified });
+    }
+    token = res.IsTruncated ? res.NextContinuationToken : undefined;
+  } while (token);
+  items.sort((a, b) => a.key.localeCompare(b.key, 'fr', { numeric: true }));
+  state.documents = items;
+  return items;
+}
+
+async function putDocument(key, file) {
+  const { s3, PutObjectCommand } = await s3Client();
+  await s3.send(new PutObjectCommand({
+    Bucket: config.bucket,
+    Key: key,
+    Body: new Uint8Array(await file.arrayBuffer()),
+    ContentType: 'application/pdf',
+    // revalidé à chaque consultation : un PDF remplacé est servi aussitôt
+    CacheControl: 'no-cache',
+  }));
+  await invalidatePaths([`/${key}`]);
+}
+
+async function invalidatePaths(paths) {
+  try {
+    const { CloudFrontClient, CreateInvalidationCommand } = await import('https://cdn.jsdelivr.net/npm/@aws-sdk/client-cloudfront@3/+esm');
+    const cf = new CloudFrontClient({ region: config.region, credentials: state.credentials });
+    await cf.send(new CreateInvalidationCommand({
+      DistributionId: config.cloudfrontDistributionId,
+      InvalidationBatch: { CallerReference: `${Date.now()}-${Math.random()}`, Paths: { Quantity: paths.length, Items: paths } },
+    }));
+  } catch (err) { console.warn(err); }
+}
+
+function documentUsage(key) {
+  return allDataText().split(key).length - 1;
+}
+
+function pdfName(file) {
+  return (slugify(String(file.name || '').replace(/\.pdf$/i, '')) || 'document') + '.pdf';
+}
+
+async function renderDocuments(content) {
+  content.innerHTML = '<p class="admin-hint">Chargement des documents…</p>';
+  let error = null;
+  try { await loadDocuments(); } catch (err) { console.warn(err); error = err; state.documents = state.documents || []; }
+  if (state.view.tab !== 'documents') return;
+  let query = '';
+
+  function paint(msg, kind) {
+    const q = query.trim().toLowerCase();
+    const items = state.documents.filter(d => !q || d.key.toLowerCase().includes(q));
+    content.innerHTML = `
+      <h2 class="admin-section-title">Documents (PDF)</h2>
+      <p class="admin-hint">Chaque PDF a une adresse fixe, à coller dans un lien ou un champ « PDF » (bouton « Copier le lien »). Pour mettre à jour un document, cliquez « Remplacer » : l’adresse ne change pas, tous les liens existants mènent au nouveau fichier. Ces actions sont immédiates, sans passer par « Publier ».</p>
+      ${error ? '<p class="admin-status admin-status--error">La liste des documents n’a pas pu être lue (droits manquants ou session expirée). Rechargez la page.</p>' : ''}
+      <p id="docs-status" class="admin-status"></p>
+      <div class="admin-form-row">
+        <label class="btn btn-primary admin-file-btn">${ICONS.upload}<span>Ajouter un PDF</span><input type="file" accept="application/pdf" id="docs-add" multiple hidden></label>
+        <input type="text" id="docs-folder" placeholder="Dossier (facultatif, ex. formations/2027)" value="${escapeHtml(paint.folder || '')}">
+      </div>
+      <input type="search" id="docs-search" class="admin-media-search" placeholder="Rechercher un document…" value="${escapeHtml(query)}">
+      <p class="admin-hint">${items.length} document(s)</p>
+      <div class="admin-docs">
+        ${items.map(d => {
+          const used = documentUsage(d.key);
+          return `<div class="admin-doc">
+          <div class="admin-doc__icon">${ICONS.file}</div>
+          <div class="admin-doc__main">
+            <a class="admin-doc__name" href="${escapeHtml(`${config.siteUrl}/${d.key}`)}" target="_blank" rel="noopener">${escapeHtml(d.key.slice(DOCS_PREFIX.length))}</a>
+            <span class="admin-doc__meta">${escapeHtml(formatSize(d.size))}${d.date ? ` · mis à jour le ${escapeHtml(new Date(d.date).toLocaleDateString('fr-FR'))}` : ''} · ${used ? `utilisé ${used} fois sur le site` : 'non utilisé sur le site'}</span>
+            <code class="admin-doc__url">${escapeHtml(d.key)}</code>
+          </div>
+          <div class="admin-doc__actions">
+            <button type="button" class="btn btn--small" data-doc-copy="${escapeHtml(d.key)}">Copier le lien</button>
+            <button type="button" class="btn btn--small" data-doc-copy-full="${escapeHtml(`${config.siteUrl}/${d.key}`)}">Copier l’adresse complète</button>
+            <label class="btn btn--small admin-file-btn">${ICONS.upload}<span>Remplacer</span><input type="file" accept="application/pdf" data-doc-replace="${escapeHtml(d.key)}" hidden></label>
+            <button type="button" class="btn btn--small btn--danger" data-doc-delete="${escapeHtml(d.key)}">${ICONS.trash}<span>Supprimer</span></button>
+          </div>
+        </div>`;
+        }).join('') || '<p class="admin-hint">Aucun document pour le moment.</p>'}
+      </div>`;
+    if (msg) setStatus(document.getElementById('docs-status'), msg, kind);
+
+    const search = document.getElementById('docs-search');
+    search.addEventListener('input', () => {
+      query = search.value;
+      const pos = search.selectionStart;
+      paint();
+      const s2 = document.getElementById('docs-search');
+      s2.focus();
+      s2.setSelectionRange(pos, pos);
+    });
+    const folderEl = document.getElementById('docs-folder');
+    folderEl.addEventListener('input', () => { paint.folder = folderEl.value; });
+    const status = () => document.getElementById('docs-status');
+
+    document.getElementById('docs-add').addEventListener('change', async e => {
+      const files = [...e.target.files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+      if (!files.length) return;
+      const folder = String(paint.folder || '').split('/').map(x => slugify(x)).filter(Boolean).join('/');
+      try {
+        for (const file of files) {
+          let key = `${DOCS_PREFIX}${folder ? `${folder}/` : ''}${pdfName(file)}`;
+          if (state.documents.some(d => d.key === key)) {
+            if (!confirm(`« ${key.slice(DOCS_PREFIX.length)} » existe déjà. Le remplacer par ce fichier (même adresse) ?\n\nAnnuler = l’ajouter sous un autre nom.`)) {
+              let n = 2;
+              while (state.documents.some(d => d.key === key.replace(/\.pdf$/, `-${n}.pdf`))) n++;
+              key = key.replace(/\.pdf$/, `-${n}.pdf`);
+            }
+          }
+          setStatus(status(), `Envoi de ${file.name}…`, 'progress');
+          await putDocument(key, file);
+        }
+        await loadDocuments();
+        paint(`${files.length} document(s) en ligne.`, 'ok');
+      } catch (err) {
+        console.error(err);
+        paint(`Échec de l’envoi : ${err && err.message ? err.message : err}`, 'error');
+      }
+    });
+    content.querySelectorAll('[data-doc-replace]').forEach(input => input.addEventListener('change', async () => {
+      const file = input.files[0];
+      const key = input.dataset.docReplace;
+      if (!file) return;
+      if (!confirm(`Remplacer « ${key.slice(DOCS_PREFIX.length)} » par « ${file.name} » ?\nL’adresse reste la même : tous les liens mèneront au nouveau fichier.`)) { input.value = ''; return; }
+      try {
+        setStatus(status(), `Remplacement de ${key.slice(DOCS_PREFIX.length)}…`, 'progress');
+        await putDocument(key, file);
+        await loadDocuments();
+        paint(`Document remplacé — même adresse : ${key}`, 'ok');
+      } catch (err) {
+        console.error(err);
+        paint(`Échec du remplacement : ${err && err.message ? err.message : err}`, 'error');
+      }
+    }));
+    const copy = async (text, label) => {
+      try { await navigator.clipboard.writeText(text); setStatus(status(), `${label} copié : ${text}`, 'ok'); }
+      catch { prompt(`${label} :`, text); }
+    };
+    content.querySelectorAll('[data-doc-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.docCopy, 'Lien')));
+    content.querySelectorAll('[data-doc-copy-full]').forEach(b => b.addEventListener('click', () => copy(b.dataset.docCopyFull, 'Adresse')));
+    content.querySelectorAll('[data-doc-delete]').forEach(b => b.addEventListener('click', async () => {
+      const key = b.dataset.docDelete;
+      const used = documentUsage(key);
+      if (used) { setStatus(status(), 'Ce document est utilisé sur le site : retirez d’abord le lien des pages concernées (ou utilisez « Remplacer »).', 'error'); return; }
+      if (!confirm(`Supprimer définitivement « ${key.slice(DOCS_PREFIX.length)} » ? Les liens envoyés par e-mail ou publiés ailleurs ne fonctionneront plus.`)) return;
+      try {
+        const { s3, DeleteObjectCommand } = await s3Client();
+        await s3.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: key }));
+        await invalidatePaths([`/${key}`]);
+        await loadDocuments();
+        paint('Document supprimé.', 'ok');
+      } catch (err) {
+        console.error(err);
+        paint(`Échec de la suppression : ${err && err.message ? err.message : err}`, 'error');
+      }
+    }));
+  }
+  paint();
+}
+
 async function openMediaPicker(onChoose) {
   const overlay = document.createElement('div');
   overlay.className = 'admin-modal';
@@ -789,6 +977,7 @@ export async function mountAdmin(root, { user, credentials, signOut, reauth }) {
     view: { tab: 'accueil' },
     dirty: false,
     media: null,
+    documents: null,
   };
 
   root.innerHTML = `<div class="admin-login"><p>Chargement des données…</p></div>`;
@@ -874,6 +1063,7 @@ const NAV_ITEMS = [
   { id: 'guide', group: 'Contenus', icon: 'book', label: 'Guide', count: () => state.guideArticles.length },
   { id: 'evenements', group: 'Contenus', icon: 'calendar', label: 'Événements', count: () => state.events.length },
   { id: 'medias', group: 'Contenus', icon: 'image', label: 'Médiathèque', count: () => (state.media ? mediaItems().length : null) },
+  { id: 'documents', group: 'Contenus', icon: 'file', label: 'Documents (PDF)', count: () => (state.documents ? state.documents.length : null) },
   { id: 'structure', group: 'Site', icon: 'menu', label: 'Menu et pied de page', count: () => null },
 ];
 
@@ -955,6 +1145,7 @@ function render(root, signOut) {
   else if (state.view.tab === 'secteurs') renderResourceList(RESOURCE_KINDS.secteurs, content, root, signOut);
   else if (state.view.tab === 'guide') renderGuideList(content, root, signOut);
   else if (state.view.tab === 'medias') renderMediaLibrary(content);
+  else if (state.view.tab === 'documents') renderDocuments(content);
   else renderEventsList(content, root, signOut);
 }
 
@@ -1137,7 +1328,7 @@ function renderHomepageForm(content) {
             <label>Atout ${i + 1} — texte<input type="text" class="f-fb-feat-text" data-i="${i}" value="${escapeHtml(x.text)}"></label>
           </div>`).join('')}
           <h4 class="admin-subhead">Panneau de droite</h4>
-          ${[['panelBadge', 'Badge'], ['panelCaption', 'Sous-titre'], ['panelValue', 'Chiffre'], ['panelValueLabel', 'Légende du chiffre'], ['sideLabel', 'Encart — titre'], ['sideValue', 'Encart — chiffre'], ['sideText', 'Encart — texte']]
+          ${[['panelBadge', 'Badge'], ['panelCaption', 'Sous-titre'], ['panelValue', 'Chiffre'], ['panelValueLabel', 'Légende du chiffre']]
             .map(([k, l]) => `<label>${l}<input type="text" class="f-fb" data-k="${k}" value="${escapeHtml(fb[k] || '')}"></label>`).join('')}
           <h4 class="admin-subhead">Boutons</h4>
           ${[['primaryLabel', 'Bouton principal — libellé'], ['primaryHref', 'Bouton principal — lien'], ['secondaryLabel', 'Bouton secondaire — libellé'], ['secondaryHref', 'Bouton secondaire — lien']]
@@ -1155,6 +1346,10 @@ function renderHomepageForm(content) {
           <h4 class="admin-subhead">Carte violette</h4>
           ${[['cardTitle', 'Titre'], ['badge', 'Badge']].map(([k, l]) => `<label>${l}<input type="text" class="f-ab" data-k="${k}" value="${escapeHtml(ab[k] || '')}"></label>`).join('')}
           <label>Texte<textarea class="f-ab" data-k="cardText" rows="4">${escapeHtml(ab.cardText || '')}</textarea></label>
+          <label>Afficher les 4 chiffres dans la carte<select class="f-ab" data-k="showStats">
+            <option value="non"${ab.showStats === 'oui' ? '' : ' selected'}>Non — masqués (en attente de validation)</option>
+            <option value="oui"${ab.showStats === 'oui' ? ' selected' : ''}>Oui — afficher</option>
+          </select></label>
           ${(ab.stats || []).map((x, i) => `<div class="admin-form-row">
             <label>Chiffre ${i + 1}<input type="text" class="f-ab-stat" data-i="${i}" data-k="value" value="${escapeHtml(x.value || '')}"></label>
             <label>Suffixe (+, %, Md€…)<input type="text" class="f-ab-stat" data-i="${i}" data-k="suffix" value="${escapeHtml(x.suffix || '')}"></label>
@@ -1616,19 +1811,22 @@ const BLOCK_TYPES = {
   courses: { l: 'Formations (cartes, programmes par année)', fields: [
     ...HEADER_FIELDS,
     { k: 'color', l: 'Couleur par défaut', type: 'select', options: COLOR_OPTIONS },
-    { k: 'programYear', l: 'Année des programmes en cours (ex. 2027)' },
-    { k: 'prevProgramYear', l: 'Année précédente (ex. 2026)' },
-    { k: 'showPrevPrograms', l: 'Boutons « Programme de l’année précédente »', type: 'select', options: [['oui', 'Affichés'], ['non', 'Masqués (année terminée)']] },
+    { k: 'years', l: 'Programmes par année — afficher ou masquer une année entière', type: 'items', hint: 'Chaque année nouvelle : ajoutez-la ici (ex. 2028), puis ajoutez son PDF dans chaque formation. Quand une année est terminée, passez-la sur « Masqués » : tous ses boutons disparaissent d’un coup, les PDF restent en réserve.', template: { year: '', shown: 'oui' }, fields: [
+      { k: 'year', l: 'Année (ex. 2027)' },
+      { k: 'shown', l: 'Boutons de cette année', type: 'select', options: [['oui', 'Affichés'], ['non', 'Masqués']] },
+    ] },
     { k: 'qualiopiBadge', l: 'Badge au-dessus des cartes (facultatif, ex. Certifié Qualiopi)' }, { k: 'qualiopiText', l: 'Texte sous le badge (facultatif)', rows: 2 },
     { k: 'qualiopiLink', l: 'Lien sous le badge (facultatif)' }, { k: 'qualiopiLinkLabel', l: 'Libellé du lien' },
     { k: 'footnote', l: 'Note sous les cartes (facultatif)' },
-    { k: 'items', l: 'Formations', type: 'items', template: { title: '', level: '', days: '', teaser: '', list: '', mode: 'Intra / Inter · Distanciel', programHref: '', programLabel: '', prevProgramHref: '', contactLabel: '', contactHref: '', hidden: 'non', color: '' }, fields: [
+    { k: 'items', l: 'Formations', type: 'items', template: { title: '', level: '', days: '', teaser: '', list: '', mode: 'Intra / Inter · Distanciel', programs: [{ year: '', href: '', label: '' }], contactLabel: '', contactHref: '', hidden: 'non', color: '' }, fields: [
       { k: 'hidden', l: 'Affichage', type: 'select', options: [['non', 'Affichée'], ['oui', 'Masquée']] },
       { k: 'title', l: 'Titre' }, { k: 'level', l: 'Niveau (ex. Initiation)' }, { k: 'days', l: 'Durée (ex. 0,5 jour)' }, { k: 'teaser', l: 'Phrase d’accroche', rows: 2 },
       { k: 'list', l: 'Liste →', rows: 3, hint: LINES_HINT }, { k: 'mode', l: 'Format (ex. Intra / Inter · Distanciel)' },
-      { k: 'programHref', l: 'Programme de l’année en cours (PDF)', type: 'file', hint: 'Bouton « En savoir + » exigé par Qualiopi. Téléversez le PDF ou collez une adresse.' },
-      { k: 'programLabel', l: 'Libellé du bouton programme (défaut : En savoir + — programme <année>)' },
-      { k: 'prevProgramHref', l: 'Programme de l’année précédente (PDF)', type: 'file' },
+      { k: 'programs', l: 'Programmes (PDF) de cette formation, par année', type: 'items', hint: 'Le programme le plus récent affiché devient le bouton « En savoir + » exigé par Qualiopi ; les autres années affichées apparaissent en petits boutons.', template: { year: '', href: '', label: '' }, fields: [
+        { k: 'year', l: 'Année (ex. 2027)' },
+        { k: 'href', l: 'PDF du programme', type: 'file', hint: 'Téléversez le PDF ou collez une adresse (ex. un lien de la médiathèque « Documents »).' },
+        { k: 'label', l: 'Libellé du bouton (facultatif — défaut : En savoir + — programme <année>)' },
+      ] },
       { k: 'contactLabel', l: 'Sans programme : libellé du lien (ex. Nous consulter)' }, { k: 'contactHref', l: 'Sans programme : adresse du lien' },
       { k: 'color', l: 'Couleur', type: 'select', options: COLOR_OPTIONS },
     ] },
@@ -1680,7 +1878,13 @@ function blockTemplate(type) {
 // Modèles pour wireArrayButtons (data-template) : un par liste de chaque type.
 const BLOCK_ITEM_TEMPLATES = {};
 for (const [type, def] of Object.entries(BLOCK_TYPES)) {
-  for (const f of def.fields) if (f.type === 'items') BLOCK_ITEM_TEMPLATES[`blk:${type}.${f.k}`] = f.template;
+  const reg = (fields, prefix) => {
+    for (const f of fields) if (f.type === 'items') {
+      BLOCK_ITEM_TEMPLATES[`blk:${prefix}.${f.k}`] = f.template;
+      if (f.fields) reg(f.fields, `${prefix}.${f.k}`);
+    }
+  };
+  reg(def.fields, type);
 }
 
 function selectField(label, path, value, options) {
@@ -1711,8 +1915,9 @@ function blockFieldHtml(f, path, value, type) {
   if (f.type === 'items') {
     const list = Array.isArray(value) ? value : [];
     return `<h4>${escapeHtml(f.l)}</h4>
+      ${f.hint ? `<p class="admin-hint">${escapeHtml(f.hint)}</p>` : ''}
       ${list.map((item, i) => `<div class="admin-body-section">
-        ${f.fields.map(sf => blockFieldHtml(sf, `${path}.${i}.${sf.k}`, (item || {})[sf.k], type)).join('')}
+        ${f.fields.map(sf => blockFieldHtml(sf, `${path}.${i}.${sf.k}`, (item || {})[sf.k], `${type}.${f.k}`)).join('')}
         ${itemToolbar(path, i, list.length)}
       </div>`).join('')}
       <button type="button" class="btn" data-add="${escapeHtml(path)}" data-template="blk:${type}.${f.k}">+ Ajouter</button>`;
@@ -1751,15 +1956,24 @@ function wireBlocksEditor(container, draft, paint, openBlocks, beforeChange = ()
     const hidden = box.querySelector('input[type=hidden][data-path]');
     wirePhotoField(domId(path), ext => `images/uploads/bloc-${Date.now()}.${ext}`, key => { hidden.value = key; setByPath(draft, path, key); });
   });
-  // PDF : déposé sous images/uploads/ (dossier conservé par le déploiement),
-  // envoyé sur S3 au moment de « Publier », comme les photos.
+  // PDF : déposé dans documents/ (médiathèque « Documents », jamais touchée
+  // par le déploiement), envoyé sur S3 au moment de « Publier ».
   container.querySelectorAll('input[data-blk-file]').forEach(input => {
     input.closest('.admin-file-btn').addEventListener('click', e => { if (e.target !== input) input.click(); });
-    input.addEventListener('change', () => {
+    input.addEventListener('change', async () => {
       const file = input.files[0];
       if (!file) return;
-      const base = slugify(file.name.replace(/\.pdf$/i, '')) || 'document';
-      const key = withStamp(`images/uploads/docs/${base}.pdf`);
+      if (!state.documents) { try { await loadDocuments(); } catch (err) { console.warn(err); } }
+      // Adresse fixe dans la médiathèque « Documents » : si un PDF du même nom
+      // existe déjà, on demande s'il faut le remplacer (même adresse).
+      let key = `${DOCS_PREFIX}${pdfName(file)}`;
+      const known = state.documents || [];
+      const taken = k => known.some(d => d.key === k) || pendingUploads.has(k);
+      if (taken(key) && !confirm(`Un document « ${key.slice(DOCS_PREFIX.length)} » existe déjà. Le remplacer par ce fichier (même adresse) ?\n\nAnnuler = l’enregistrer sous un autre nom.`)) {
+        let n = 2;
+        while (taken(key.replace(/\.pdf$/, `-${n}.pdf`))) n++;
+        key = key.replace(/\.pdf$/, `-${n}.pdf`);
+      }
       pendingUploads.set(key, file);
       const field = container.querySelector(`[data-path="${CSS.escape(input.dataset.blkFile)}"]`);
       if (field) field.value = key;
@@ -1806,6 +2020,11 @@ const PAGE_FIELDS = {
       { k: 'badge', l: 'Étiquette (ex. Collectivité — Rhône)' }, { k: 'title', l: 'Titre' }, { k: 'text', l: 'Texte', rows: 3 },
       { k: 'amount', l: 'Montant (ex. 2,5 M€)' }, { k: 'caption', l: 'Légende sous le montant' }, { k: 'href', l: 'Lien de la carte (ex. collectivites-epci/)' },
       { k: 'color', l: 'Couleur de la barre : violet, turquoise, magenta, indigo, prune, orange, vert' },
+    ] },
+    { k: 'testimonialsEyebrow', l: 'Surtitre des témoignages (ex. Témoignages)' },
+    { k: 'testimonials', l: 'Témoignages (carrousel sous les réussites)', type: 'items', template: { quote: '', cite: '', footnote: '', hidden: 'non' }, fields: [
+      { k: 'hidden', l: 'Affichage', type: 'select', options: [['non', 'Affiché'], ['oui', 'Masqué']] },
+      { k: 'quote', l: 'Citation', rows: 3 }, { k: 'cite', l: 'Auteur (ex. Julien Chambon — Maire)' }, { k: 'footnote', l: 'Précision (ex. Commune de 33 000 habitants)' },
     ] },
     { k: 'cta', l: 'Bandeau d’appel à l’action', type: 'group', fields: [
       { k: 'title', l: 'Titre' }, { k: 'text', l: 'Texte', rows: 2 }, { k: 'label', l: 'Bouton' },
@@ -1867,7 +2086,7 @@ for (const slug of LEGAL_SLUGS) {
     { k: 'bodyImage', l: 'Image au début du texte (facultative)', type: 'photo' },
     { k: 'bodyImageAlt', l: 'Description de l’image (accessibilité)' },
     { k: 'bodyImageCaption', l: 'Légende de l’image (facultative)' },
-    { k: 'body', l: 'Paragraphes', type: 'strings', rows: 5, hint: 'Un lien s’écrit [libellé](https://…). Le **gras** s’écrit entre doubles astérisques.' },
+    { k: 'body', l: 'Paragraphes', type: 'strings', rows: 5, hint: 'Un lien s’écrit [libellé](https://…). Le **gras** s’écrit entre doubles astérisques. Un paragraphe qui commence par « ## » devient un titre (« ### » : sous-titre) ; des lignes qui commencent par « - » forment une liste.' },
   ];
 }
 
@@ -2565,7 +2784,8 @@ async function publish(root, signOut) {
         Bucket: config.bucket,
         Key: key,
         Body: new Uint8Array(await file.arrayBuffer()),
-        ContentType: file.type || 'application/octet-stream',
+        ContentType: file.type || (/\.pdf$/i.test(key) ? 'application/pdf' : 'application/octet-stream'),
+        ...(key.startsWith(DOCS_PREFIX) ? { CacheControl: 'no-cache' } : {}),
       }));
       tick();
     }

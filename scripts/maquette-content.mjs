@@ -35,7 +35,7 @@ export const compareFormats = (page) => ({
   titleB: 'Veille continue', itemsB: 'Accompagnement continu\nPPI & projets multiples\nAlertes régulières\nStratégie long terme\nRelation continue',
   buttonBLabel: page === 'veille' ? 'Lancer ma Veille continue →' : 'Découvrir la Veille continue →',
   buttonBHref: page === 'veille' ? 'contact/' : 'veille-personnalisee/',
-  highlight: 'b', highlightLabel: 'Stratégie long terme',
+  highlight: page === 'veille' ? 'a' : 'b', highlightLabel: page === 'veille' ? 'Idéal en amont' : 'Stratégie long terme',
 });
 
 // Page Formations : contenus du site actuel (finances-territoires.fr/nos-formations),

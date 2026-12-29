@@ -10,6 +10,7 @@
 // (textes édités par l'équipe) restent intacts.
 
 import { DEFAULT_NAVIGATION, DEFAULT_HOMEPAGE_CLIENT_TYPES, DEFAULT_REUSSITES } from './templates.mjs';
+import { LEGAL_TEXTS } from './legal-content.mjs';
 import { EXPERTISE_BLOCKS, SECTEUR_BLOCKS, PAGE_BLOCKS, compareFormats, formationsBlocks } from './maquette-content.mjs';
 
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -66,6 +67,25 @@ const MIGRATIONS = {
       data.footer = data.footer || {};
       if (!data.footer.linkedin) data.footer.linkedin = 'https://www.linkedin.com/company/financesetterritoires/';
       if (!data.footer.youtube) data.footer.youtube = 'https://www.youtube.com/@bpcefinancesterritoires3992';
+    },
+    // v7 (décembre 2026) : la déclaration d'accessibilité devient une page du
+    // site ; trois liens du pied de page menaient à des pages inexistantes
+    // (faute de frappe sur l'adresse) — seules ces adresses exactes changent.
+    data => {
+      const fix = {
+        'https://www.groupebpce.com/mentions-legales/accessibilite/': 'accessibilite/',
+        'logements-sociaux/': 'logement-social/',
+        'sdis-services-de-secours/': 'sdis-service-de-secours/',
+        'entreprises/': 'entreprise/',
+      };
+      const walk = v => {
+        if (Array.isArray(v)) v.forEach(walk);
+        else if (v && typeof v === 'object') {
+          if (typeof v.href === 'string' && fix[v.href]) v.href = fix[v.href];
+          Object.values(v).forEach(walk);
+        }
+      };
+      walk(data.footer);
     },
   ],
   homepage: [
@@ -148,6 +168,26 @@ const MIGRATIONS = {
         if (slug === 'secteurs-dactivite' && c.title === "Secteurs d'activité") delete c.title;
         applyMaquette(c, build);
       }
+    },
+    // v4 (décembre 2026) : textes légaux repris du site en ligne, à la demande
+    // de Natacha — uniquement là où le texte est encore le modèle à compléter.
+    data => {
+      data.pages = data.pages || {};
+      for (const [slug, text] of Object.entries(LEGAL_TEXTS)) {
+        const c = data.pages[slug] = data.pages[slug] || {};
+        const body = (c.body || []).filter(x => String(x || '').trim());
+        if (!body.length || body.every(x => /\[À COMPLÉTER/.test(x))) c.body = clone(text);
+      }
+    },
+    // v5 : le témoignage unique de la page Réussites devient une liste
+    // (carrousel) — le témoignage existant est repris tel quel.
+    data => {
+      const c = data.pages && data.pages['les-reussites-de-nos-clients'];
+      if (!c || Array.isArray(c.testimonials)) return;
+      const t = c.testimonial;
+      c.testimonials = t && String(t.quote || '').trim() ? [{ quote: t.quote, cite: t.cite || '', footnote: t.footnote || '', hidden: 'non' }] : [];
+      if (t && t.meta && c.testimonialsEyebrow === undefined) c.testimonialsEyebrow = t.meta;
+      delete c.testimonial;
     },
   ],
 };
@@ -434,6 +474,62 @@ const LIST_MIGRATIONS = {
       if (Array.isArray(item.blocks) && item.blocks.some(b => b && b.type === 'certif')) return;
       item.blocks = clone(formationsBlocks());
       if (!item.heroEyebrow) item.heroEyebrow = 'Expertises et Solutions';
+    },
+    // v6 (décembre 2026) : programmes de formation gérés par année — une liste
+    // d'années affichées/masquées sur le bloc, et sur chaque formation ses PDF
+    // par année. Reprend à l'identique les PDF et réglages existants.
+    item => {
+      for (const b of item.blocks || []) {
+        if (!b || b.type !== 'courses' || Array.isArray(b.years)) continue;
+        const cur = String(b.programYear || '').trim(), prev = String(b.prevProgramYear || '').trim();
+        const prevShown = b.showPrevPrograms === 'non' || b.showPrevPrograms === false ? 'non' : 'oui';
+        b.years = [];
+        if (cur) b.years.push({ year: cur, shown: 'oui' });
+        if (prev && prev !== cur) b.years.push({ year: prev, shown: prevShown });
+        for (const c of b.items || []) {
+          if (!c || Array.isArray(c.programs)) continue;
+          c.programs = [];
+          if (c.programHref || cur) c.programs.push({ year: cur, href: c.programHref || '', label: c.programLabel || '' });
+          if (c.prevProgramHref) c.programs.push({ year: prev, href: c.prevProgramHref, label: '' });
+          delete c.programHref; delete c.prevProgramHref; delete c.programLabel;
+        }
+        delete b.programYear; delete b.prevProgramYear; delete b.showPrevPrograms;
+      }
+    },
+    // v7 (retours du 03/12) : sur la Veille continue, c'est la Note
+    // d'opportunité qui est mise en avant dans le comparatif (l'inverse sur la
+    // page Note, déjà le cas) ; sur Gestion des aides, le bloc « Notre outil »
+    // passe avant les quatre cartes. Seule la disposition d'origine change.
+    item => {
+      const blocks = Array.isArray(item.blocks) ? item.blocks : null;
+      if (!blocks) return;
+      if (item.slug === 'veille-personnalisee') {
+        for (const b of blocks) {
+          if (b && b.type === 'compare' && b.highlight === 'b' && b.titleA === "Note d'opportunité") {
+            b.highlight = 'a';
+            if (b.highlightLabel === 'Stratégie long terme') b.highlightLabel = 'Idéal en amont';
+          }
+        }
+      }
+      if (item.slug === 'gestion-des-aides') {
+        const i = blocks.findIndex(b => b && b.type === 'intro' && /notre outil/i.test(b.eyebrow || ''));
+        const j = blocks.findIndex(b => b && b.type === 'cards');
+        if (i > 0 && j >= 0 && j < i) blocks.splice(j, 0, ...blocks.splice(i, 1));
+      }
+    },
+    // v8 : les PDF de formation livrés avec le site passent dans la
+    // médiathèque « Documents » (même fichier, adresse remplaçable depuis
+    // l'admin, comme dans WordPress). Seuls ces liens exacts changent.
+    item => {
+      const files = ['formations/certificat-qualiopi.pdf', ...['as-initiation-secteur-public', 'as-perfectionnement-secteur-public', 'entreprises-initiation', 'entreprises-perfectionnement'].map(n => `formations/2026/programme-2026-${n}.pdf`)];
+      const swap = v => files.reduce((acc, f) => acc.split(`docs/${f}`).join(`documents/${f}`), v);
+      const walk = o => {
+        for (const [k, v] of Object.entries(o)) {
+          if (typeof v === 'string') { if (v.includes('docs/formations/')) o[k] = swap(v); }
+          else if (v && typeof v === 'object') walk(v);
+        }
+      };
+      walk(item);
     },
   ],
   secteurs: [

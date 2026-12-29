@@ -74,10 +74,27 @@ for file in $changed; do
   fi
 done
 
-# Pages, scripts, styles… Jamais data/ (appartient à l'admin) ni images/ (téléversements).
+# Médiathèque « Documents » (PDF à adresse fixe, gérés depuis l'admin) : les
+# PDF livrés avec le dépôt (docs/) y sont déposés une seule fois, s'ils n'y
+# sont pas encore — un PDF remplacé depuis l'admin n'est jamais écrasé.
+seed_documents() {
+  local f key
+  [ -d docs ] || return 0
+  while IFS= read -r f; do
+    key="documents/${f#docs/}"
+    if ! aws s3api head-object --bucket "$S3_BUCKET" --key "$key" >/dev/null 2>&1; then
+      echo "Documents : dépôt initial de $key"
+      aws s3api put-object --bucket "$S3_BUCKET" --key "$key" --body "$f" \
+        --content-type "application/pdf" --cache-control "no-cache" --if-none-match "*" >/dev/null || true
+    fi
+  done < <(find docs -type f -name '*.pdf')
+}
+
+# Pages, scripts, styles… Jamais data/ (appartient à l'admin), images/
+# (téléversements) ni documents/ (médiathèque PDF de l'admin).
 sync_site() {
   aws s3 sync . "s3://${S3_BUCKET}" --delete \
-    --exclude ".git/*" --exclude ".github/*" --exclude "images/*" --exclude "data/*" --exclude "node_modules/*"
+    --exclude ".git/*" --exclude ".github/*" --exclude "images/*" --exclude "data/*" --exclude "documents/*" --exclude "node_modules/*"
   aws s3 sync images "s3://${S3_BUCKET}/images"
   # HTML, scripts et styles revalidés à chaque visite.
   aws s3 cp . "s3://${S3_BUCKET}" --recursive \
@@ -93,6 +110,7 @@ sync_site() {
 
 # Les ETag de référence deviennent ceux des fichiers éventuellement migrés.
 pull >/dev/null
+seed_documents
 sync_site
 
 # Une publication pendant l'envoi ? Ses pages ont pu être remplacées par les
