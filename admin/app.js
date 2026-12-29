@@ -2020,7 +2020,8 @@ const PAGE_FIELDS = {
     { k: 'lead', l: 'Chapô', rows: 3 },
     { k: 'sectionEyebrow', l: 'Surtitre de la grille' },
     { k: 'sectionTitle', l: 'Titre de la grille' },
-    { k: 'cases', l: 'Réussites (cartes)', type: 'items', template: { badge: '', title: '', text: '', amount: '', caption: '', href: '', color: 'violet' }, fields: [
+    { k: 'cases', l: 'Réussites (cartes)', type: 'items', template: { hidden: 'non', badge: '', title: '', text: '', amount: '', caption: '', href: '', color: 'violet' }, fields: [
+      { k: 'hidden', l: 'Affichage', type: 'select', options: [['non', 'Affichée'], ['oui', 'Masquée']] },
       { k: 'badge', l: 'Étiquette (ex. Collectivité — Rhône)' }, { k: 'title', l: 'Titre' }, { k: 'text', l: 'Texte', rows: 3 },
       { k: 'amount', l: 'Montant (ex. 2,5 M€)' }, { k: 'caption', l: 'Légende sous le montant' }, { k: 'href', l: 'Lien de la carte (ex. collectivites-epci/)' },
       { k: 'color', l: 'Couleur de la barre : violet, turquoise, magenta, indigo, prune, orange, vert' },

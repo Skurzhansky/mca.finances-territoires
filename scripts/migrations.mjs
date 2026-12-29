@@ -11,6 +11,7 @@
 
 import { DEFAULT_NAVIGATION, DEFAULT_HOMEPAGE_CLIENT_TYPES, DEFAULT_REUSSITES } from './templates.mjs';
 import { LEGAL_TEXTS } from './legal-content.mjs';
+import { PDF_CASES, PDF_TESTIMONIALS } from './reussites-pdf.mjs';
 import { EXPERTISE_BLOCKS, SECTEUR_BLOCKS, PAGE_BLOCKS, compareFormats, formationsBlocks } from './maquette-content.mjs';
 
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -210,6 +211,25 @@ const MIGRATIONS = {
       c.testimonials = t && String(t.quote || '').trim() ? [{ quote: t.quote, cite: t.cite || '', footnote: t.footnote || '', hidden: 'non' }] : [];
       if (t && t.meta && c.testimonialsEyebrow === undefined) c.testimonialsEyebrow = t.meta;
       delete c.testimonial;
+    },
+    // v6 (décembre 2026) : réussites et témoignages du document client
+    // « Témoignages & Cas clients », anonymisés — ajoutés à la suite de ceux
+    // déjà saisis (rien n'est modifié ni réordonné), sans doublon de titre ou
+    // de citation. Chaque carte peut ensuite être masquée dans l'admin.
+    data => {
+      const c = data.pages && data.pages['les-reussites-de-nos-clients'];
+      if (!c) return;
+      const norm = x => String(x || '').toLowerCase().replace(/[«»"’'\s.…\[\]]/g, '');
+      if (Array.isArray(c.cases)) {
+        const titles = new Set(c.cases.map(x => norm(x.title)));
+        for (const x of PDF_CASES) if (!titles.has(norm(x.title))) c.cases.push({ hidden: 'non', ...clone(x) });
+      }
+      if (!Array.isArray(c.testimonials)) c.testimonials = [];
+      const quotes = c.testimonials.map(x => norm(x.quote));
+      for (const t of PDF_TESTIMONIALS) {
+        const q = norm(t.quote);
+        if (!quotes.some(o => o && (o.includes(q.slice(20, 80)) || q.includes(o.slice(0, 60))))) c.testimonials.push({ hidden: 'non', ...clone(t) });
+      }
     },
   ],
 };

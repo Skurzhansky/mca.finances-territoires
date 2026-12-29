@@ -1,5 +1,7 @@
 // Page « Réussites » : carrousel des témoignages (défilement natif avec
-// accroche, boutons précédent / suivant et points de navigation).
+// accroche, boutons précédent / suivant et points de navigation). Défilement
+// automatique toutes les 7 s comme sur l'accueil, en pause au survol, au focus
+// et quand l'utilisateur a demandé à réduire les animations.
 (function () {
   var root = document.querySelector('[data-rs-carousel]');
   if (!root) return;
@@ -21,6 +23,20 @@
   dots.forEach(function (d) {
     d.addEventListener('click', function () { go(Number(d.dataset.rsDot)); });
   });
+  var timer = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function stop() { clearInterval(timer); timer = null; }
+  function start() {
+    stop();
+    if (reduce || slides.length < 2) return;
+    timer = setInterval(function () { go(current() + 1); }, 7000);
+  }
+  root.addEventListener('mouseenter', stop);
+  root.addEventListener('mouseleave', start);
+  root.addEventListener('focusin', stop);
+  root.addEventListener('focusout', start);
+  root.addEventListener('touchstart', stop, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
   var raf;
   track.addEventListener('scroll', function () {
     cancelAnimationFrame(raf);
@@ -33,4 +49,5 @@
     if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
   });
+  start();
 })();

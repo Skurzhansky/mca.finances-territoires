@@ -1779,6 +1779,7 @@ section.section--muted { background: var(--canvas); }
 .rs-bar { align-self: stretch; }
 .rs-amount { margin-top: auto; padding-top: 6px; font-size: 30px; font-weight: 700; color: var(--vp); line-height: 1; margin-bottom: 4px; }
 .rs-caption { min-height: 2.6em; }
+.rs-text + .rs-caption { margin-top: auto; font-weight: 600; color: var(--vp); }
 .rs-card[hidden] { display: none; }
 
 /* Témoignages en carrousel */

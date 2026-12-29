@@ -1373,7 +1373,7 @@ ${ctaBand(content)}`;
 
     case 'les-reussites-de-nos-clients': {
       const d = DEFAULT_CONTENT.pages['les-reussites-de-nos-clients'];
-      const cases = (c.cases || d.cases).filter(x => x.title || x.text);
+      const cases = (c.cases || d.cases).filter(x => (x.title || x.text) && !isHidden(x));
       const cta = { ...d.cta, ...(c.cta || {}) };
       const counterValue = c.counterValue ?? d.counterValue;
       // Témoignages en carrousel : liste « testimonials » ; l'ancien champ
@@ -1609,7 +1609,7 @@ ${seoTags(p, site.content)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles/site.css?v=20261229b">
+<link rel="stylesheet" href="../styles/site.css?v=20261230a">
 </head>
 <body>
 
@@ -1923,7 +1923,7 @@ ${metaTags(homepage?.seoTitle || `BPCE Finances & Territoires — ${String(homep
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/site.css?v=20261229b">
+<link rel="stylesheet" href="styles/site.css?v=20261230a">
 </head>
 <body>
 
