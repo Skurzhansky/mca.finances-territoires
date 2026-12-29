@@ -161,11 +161,14 @@ export const DEFAULT_HERO = {
   primaryHref: 'detections-des-opportunites/',
   secondaryLabel: '→ Nous contacter',
   secondaryHref: 'contact/',
+  // Mosaïque superposée (maquette de Natacha, 26/11) : grande photo à côté du
+  // texte, deux photos en haut à droite, deux photos en bas qui chevauchent.
   photos: {
-    big: 'images/hero-bibliotheque.jpg',
-    top: 'images/hero-poignee-de-main.jpg',
-    bottom: 'images/hero-sante-numerique.jpg',
-    right: 'images/hero-maison.jpg',
+    big: 'images/hero-poignee-de-main.jpg',   // poignée de main (validée)
+    top: 'images/hero-hopital.jpg',           // établissement de santé
+    right: 'images/hero-solaire.jpg',         // transition énergétique
+    bottom: 'images/hero-eoliennes.jpg',      // territoire, énergies renouvelables
+    fifth: 'images/hero-industrie.jpg',       // site industriel
   },
 };
 
@@ -189,7 +192,10 @@ export const DEFAULT_NAVIGATION = {
     tagline: 'Filiale du Groupe BPCE',
     badge: 'Groupe BPCE',
     // Logo affiché dans le badge (remplace le texte ci-dessus, qui sert alors de texte alternatif).
-    badgeLogo: 'images/logo-bpce-finances-territoires.png',
+    badgeLogo: 'images/logo-groupe-bpce.png',
+    badgeLogoAlt: 'Groupe BPCE',
+    // Mention au-dessus du logo du badge (ex. « Filiale du »), vide = aucune.
+    badgeLabel: 'Filiale du',
     linkedin: '',
     youtube: '',
     phone: '04 69 96 61 60',
@@ -678,7 +684,7 @@ export function footer(pages, base = '../', navigation) {
       ${f.tagline ? `<div class="footer-tagline">${footerTagline(f.tagline)}</div>` : ''}
       <p>${richText(f.text, base)}</p>
       ${f.badgeLogo
-        ? `<span class="footer-subsidiary footer-subsidiary--logo"><img src="${base}${escapeHtml(f.badgeLogo)}" alt="${escapeHtml(f.badgeLogoAlt || 'BPCE Finances & Territoires')}"></span>`
+        ? `<span class="footer-subsidiary footer-subsidiary--logo">${f.badgeLabel ? `<span class="footer-subsidiary__label">${escapeHtml(f.badgeLabel)}</span>` : ''}<img src="${base}${escapeHtml(f.badgeLogo)}" alt="${escapeHtml(f.badgeLogoAlt || f.badge || 'Groupe BPCE')}"></span>`
         : (f.badge ? `<span class="footer-subsidiary">${escapeHtml(f.badge)}</span>` : '')}
       ${social ? `<div class="footer-socials">${social}</div>` : ''}
     </div>
@@ -1603,7 +1609,7 @@ ${seoTags(p, site.content)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles/site.css?v=20261229a">
+<link rel="stylesheet" href="../styles/site.css?v=20261229b">
 </head>
 <body>
 
@@ -1865,11 +1871,8 @@ export function renderHomepage(homepage, pages, content) {
   return `<main>
 
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true">
-      <div><img src="${escapeHtml(hero.photos.big)}" alt="" onerror="this.remove()"></div>
-      <div><img src="${escapeHtml(hero.photos.top)}" alt="" onerror="this.remove()"></div>
-      <div><img src="${escapeHtml(hero.photos.bottom)}" alt="" onerror="this.remove()"></div>
-      <div><img src="${escapeHtml(hero.photos.right)}" alt="" onerror="this.remove()"></div>
+    <div class="hero-bg hero-mosaic" aria-hidden="true">
+      ${['big', 'top', 'right', 'bottom', 'fifth'].filter(k => hero.photos[k]).map(k => `<div class="hero-tile hero-tile--${k}"><img src="${escapeHtml(hero.photos[k])}" alt="" onerror="this.remove()"></div>`).join('\n      ')}
     </div>
     <div class="container hero-wrap">
       <div class="hero-content">
@@ -1920,7 +1923,7 @@ ${metaTags(homepage?.seoTitle || `BPCE Finances & Territoires — ${String(homep
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/site.css?v=20261229a">
+<link rel="stylesheet" href="styles/site.css?v=20261229b">
 </head>
 <body>
 

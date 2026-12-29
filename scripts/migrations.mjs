@@ -87,6 +87,17 @@ const MIGRATIONS = {
       };
       walk(data.footer);
     },
+    // v8 (logo reçu le 26/11, rappel du 03/12) : badge « Filiale du » + logo
+    // Groupe BPCE à la place du logo BPCE F&T — seulement si le badge porte
+    // encore le logo d'origine.
+    data => {
+      const f = data.footer = data.footer || {};
+      if (!f.badgeLogo || f.badgeLogo === 'images/logo-bpce-finances-territoires.png') {
+        f.badgeLogo = 'images/logo-groupe-bpce.png';
+        f.badgeLogoAlt = 'Groupe BPCE';
+        if (f.badgeLabel === undefined) f.badgeLabel = 'Filiale du';
+      }
+    },
   ],
   homepage: [
     // v1 → v2 : rangée « picto cibles » (7 profils de clients) de la maquette.
@@ -136,6 +147,17 @@ const MIGRATIONS = {
         cv.hqText = 'dispositifs en moyenne\npar département';
       }
       if (data.about && data.about.badge === 'Filiale du Groupe BPCE') data.about.badge = '';
+    },
+    // v6 : bandeau d'accueil en mosaïque superposée (maquette du 26/11) —
+    // 5 emplacements. Les photos ne sont replacées que si ce sont encore
+    // exactement celles d'origine ; une photo choisie dans l'admin reste.
+    data => {
+      const ph = data.hero && data.hero.photos;
+      const orig = { big: 'images/hero-bibliotheque.jpg', top: 'images/hero-poignee-de-main.jpg', bottom: 'images/hero-sante-numerique.jpg', right: 'images/hero-maison.jpg' };
+      if (!ph) return;
+      if (Object.entries(orig).every(([k, v]) => ph[k] === v) && !ph.fifth) {
+        Object.assign(ph, { big: 'images/hero-poignee-de-main.jpg', top: 'images/hero-hopital.jpg', right: 'images/hero-solaire.jpg', bottom: 'images/hero-eoliennes.jpg', fifth: 'images/hero-industrie.jpg' });
+      }
     },
   ],
   pages: [
@@ -530,6 +552,35 @@ const LIST_MIGRATIONS = {
         }
       };
       walk(item);
+    },
+    // v9 (PDF 2027 reçus le 26/11, demande du 28/12) : programmes 2027 sur
+    // les cartes correspondantes — seulement si leur lien 2027 est vide — et
+    // l'année 2026, terminée, masquée (les PDF 2026 restent dans Documents).
+    item => {
+      if (item.slug !== 'nos-formations') return;
+      const P = 'documents/formations/2027/programme-2027-';
+      const pick = c => {
+        const t = String(c.title || '').toLowerCase(), lvl = String(c.level || '').toLowerCase();
+        if (/croissance/.test(t) && /initiation/.test(lvl)) return P + 'entreprises-initiation.pdf';
+        if (/nationales/.test(t) && /initiation/.test(lvl)) return P + 'as-initiation-aides-nationales.pdf';
+        if (/europ/.test(t) && /initiation/.test(lvl)) return P + 'as-initiation-aides-europeennes.pdf';
+        if (/projets d.investissement/.test(t) && /perfectionnement/.test(lvl) && !/europ|nationales|structurer/.test(t)) return P + 'as-perfectionnement.pdf';
+        return '';
+      };
+      for (const b of item.blocks || []) {
+        if (!b || b.type !== 'courses' || !Array.isArray(b.years)) continue;
+        let linked = 0;
+        for (const c of b.items || []) {
+          const href = pick(c || {});
+          if (!href || !Array.isArray(c.programs)) continue;
+          let p27 = c.programs.find(x => x && String(x.year).trim() === '2027');
+          if (!p27) { p27 = { year: '2027', href: '', label: '' }; c.programs.unshift(p27); }
+          if (!p27.href) { p27.href = href; linked++; }
+        }
+        if (!linked) continue;
+        if (!b.years.some(y => String(y.year).trim() === '2027')) b.years.unshift({ year: '2027', shown: 'oui' });
+        for (const y of b.years) if (String(y.year).trim() === '2026' && y.shown === 'oui') y.shown = 'non';
+      }
     },
   ],
   secteurs: [

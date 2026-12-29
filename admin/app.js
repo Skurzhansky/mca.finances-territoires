@@ -1265,11 +1265,13 @@ function renderHomepageForm(content) {
               <input type="text" id="f-hero-s-href" value="${escapeHtml(hr.secondaryHref)}">
             </label>
           </div>
-          <h3>Mosaïque photographique (4 emplacements)</h3>
-          ${photoFieldHtml('hero-big', 'Grande photo (gauche, derrière le texte)', hr.photos.big)}
-          ${photoFieldHtml('hero-top', 'Photo du milieu, en haut', hr.photos.top)}
-          ${photoFieldHtml('hero-bottom', 'Photo du milieu, en bas', hr.photos.bottom)}
-          ${photoFieldHtml('hero-right', 'Photo de droite (pleine hauteur)', hr.photos.right)}
+          <h3>Mosaïque photographique (5 emplacements)</h3>
+          <p class="admin-hint">Trois photos en haut (la grande se fond dans le violet à côté du texte) et deux photos en bas qui chevauchent les premières. Un emplacement vide est simplement retiré.</p>
+          ${photoFieldHtml('hero-big', 'Grande photo (en haut, à côté du texte)', hr.photos.big)}
+          ${photoFieldHtml('hero-top', 'Photo en haut, au milieu', hr.photos.top)}
+          ${photoFieldHtml('hero-right', 'Photo en haut, à droite', hr.photos.right)}
+          ${photoFieldHtml('hero-bottom', 'Photo en bas, au milieu (chevauche)', hr.photos.bottom)}
+          ${photoFieldHtml('hero-fifth', 'Photo en bas, à droite (chevauche)', hr.photos.fifth)}
         `, true)}
 
         ${section('sec-clients', 'Types de clients (rangée d’icônes)', `
@@ -1471,6 +1473,7 @@ function renderHomepageForm(content) {
     wirePhotoField('hero-top', ext => `images/uploads/homepage-hero-top.${ext}`, key => { hr.photos.top = key; });
     wirePhotoField('hero-bottom', ext => `images/uploads/homepage-hero-bottom.${ext}`, key => { hr.photos.bottom = key; });
     wirePhotoField('hero-right', ext => `images/uploads/homepage-hero-right.${ext}`, key => { hr.photos.right = key; });
+    wirePhotoField('hero-fifth', ext => `images/uploads/homepage-hero-fifth.${ext}`, key => { hr.photos.fifth = key; });
     draft.partners.forEach((p, i) => {
       p._uid = p._uid || `p${Math.random().toString(36).slice(2, 8)}`;
       wirePhotoField(`partner-${i}`, ext => `images/uploads/partner-${p._uid}.${ext}`, key => { p.image = key; });
@@ -1655,6 +1658,7 @@ function renderNavigationForm(content) {
           ${pathField('Texte de présentation', 'footer.text', f.text, { rows: 2 })}
           ${pathField('Sous-titre sous le nom', 'footer.tagline', f.tagline)}
           ${pathField('Badge (texte affiché s’il n’y a pas de logo)', 'footer.badge', f.badge)}
+          ${pathField('Mention au-dessus du logo du badge (ex. Filiale du — vide = aucune)', 'footer.badgeLabel', f.badgeLabel)}
           ${photoFieldHtml('footer-badge-logo', 'Logo dans le badge (ex. logo Groupe BPCE) — remplace le texte', f.badgeLogo)}
           <div class="admin-form-row">
             ${pathField('LinkedIn (adresse, vide = masqué)', 'footer.linkedin', f.linkedin)}
