@@ -425,6 +425,30 @@ const FONDS_PRIVES_HUB = {
   ],
 };
 
+// Bandeaux des pages adaptés à leur thème (demande du 3/12, « Tout le site ») :
+// une photo n'est remplacée que si c'est encore celle d'origine.
+const OLD_BANNERS = {
+  "detection-des-opportunites": "images/graphique-bourse.webp",
+  "mobilisation-des-aides": "images/remise-billets.webp",
+  "montage-des-dossiers": "images/conseil-client.jpg",
+  "veille-personnalisee": "images/banque-digitale-2.webp",
+  "gestion-des-aides": "images/coffre-fort.jpeg",
+  "fundraising": "images/handshake-contrat.webp",
+  "fonds-prives-mecenat": "images/handshake-contrat.webp",
+  "fonds-de-dotation-mecenat-local": "images/handshake-reunion.webp",
+  "recherche-de-fondations": "images/reserve-or.jpg",
+  "nos-formations": "images/agence-bancaire.jpg",
+  "optimaides-subventions": "images/banque-digitale.webp",
+  "collectivites-epci": "images/banque-de-france.webp",
+  "etablissements-de-sante-publics-non-lucratifs": "images/conseil-client.jpg",
+  "structures-medico-sociales": "images/handshake-reunion.webp",
+  "logement-social": "images/paris-eiffel.jpg",
+  "entreprises-publiques-locales-epl": "images/banque-de-france.webp",
+};
+function themedBanner(item) {
+  if (item && OLD_BANNERS[item.slug] && item.image === OLD_BANNERS[item.slug]) item.image = `images/bannieres/${item.slug}.jpg`;
+}
+
 const LIST_MIGRATIONS = {
   expertises: [
     // v1 → v2 : pages des sous-menus (relecture de contenu, novembre 2026).
@@ -602,6 +626,8 @@ const LIST_MIGRATIONS = {
         for (const y of b.years) if (String(y.year).trim() === '2026' && y.shown === 'oui') y.shown = 'non';
       }
     },
+    // v10 : bandeaux thématiques.
+    item => themedBanner(item),
   ],
   secteurs: [
     // v1 → v2 : intitulés des profils de clients alignés sur l'arborescence validée.
@@ -617,6 +643,8 @@ const LIST_MIGRATIONS = {
     },
     // v3 : pages au format de la maquette (bandeau coloré + blocs éditables).
     item => applyMaquette(item, SECTEUR_BLOCKS[item.slug]),
+    // v4 : bandeaux thématiques.
+    item => themedBanner(item),
   ],
 };
 

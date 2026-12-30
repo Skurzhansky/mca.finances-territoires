@@ -363,6 +363,7 @@ section.section--muted { background: var(--canvas); }
 /* --- Hero (maquette : mosaïque pleine largeur + dégradé violet) --- */
 
 .hero {
+  --hero-rgb: 63,19,86;
   position: relative;
   min-height: 440px;
   overflow: hidden;
@@ -372,18 +373,18 @@ section.section--muted { background: var(--canvas); }
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: var(--purple-900);
+  background: rgb(var(--hero-rgb));
 }
 /* Mosaïque superposée : les tuiles occupent la droite, le dégradé violet
    les fait disparaître sous le texte ; les deux tuiles du bas chevauchent
    celles du haut, séparées par un liseré violet. */
-.hero-tile { position: absolute; overflow: hidden; background: var(--purple-900); }
+.hero-tile { position: absolute; overflow: hidden; background: rgb(var(--hero-rgb)); }
 .hero-tile--big    { left: 28%;   top: 0;     width: 39.5%; height: 62%; }
 .hero-tile--top    { left: 67.5%; top: 0;     width: 16.2%; height: 62%; }
 .hero-tile--right  { left: 83.7%; top: 0;     width: 16.3%; height: 62%; }
-.hero-tile--bottom { left: 57%;   top: 50%;   width: 24%;   height: 50%; z-index: 1; box-shadow: 0 0 0 4px var(--purple-900); }
-.hero-tile--fifth  { left: 81%;   top: 62%;   width: 19%;   height: 38%; z-index: 1; box-shadow: 0 0 0 4px var(--purple-900); }
-.hero-tile--top, .hero-tile--right { border-left: 3px solid var(--purple-900); }
+.hero-tile--bottom { left: 57%;   top: 50%;   width: 24%;   height: 50%; z-index: 1; box-shadow: 0 0 0 4px rgb(var(--hero-rgb)); }
+.hero-tile--fifth  { left: 81%;   top: 62%;   width: 19%;   height: 38%; z-index: 1; box-shadow: 0 0 0 4px rgb(var(--hero-rgb)); }
+.hero-tile--top, .hero-tile--right { border-left: 3px solid rgb(var(--hero-rgb)); }
 .hero-bg img {
   display: block;
   width: 100%;
@@ -399,7 +400,7 @@ section.section--muted { background: var(--canvas); }
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(to right, rgba(63,19,86,1) 0%, rgba(63,19,86,.98) 26%, rgba(63,19,86,.85) 36%, rgba(63,19,86,.45) 48%, rgba(63,19,86,.12) 58%, transparent 66%);
+  background: linear-gradient(to right, rgba(var(--hero-rgb),1) 0%, rgba(var(--hero-rgb),.98) 26%, rgba(var(--hero-rgb),.85) 36%, rgba(var(--hero-rgb),.45) 48%, rgba(var(--hero-rgb),.12) 58%, transparent 66%);
 }
 .hero-bg::after {
   content: "";
@@ -407,12 +408,12 @@ section.section--muted { background: var(--canvas); }
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: rgba(63,19,86,.12);
+  background: rgba(var(--hero-rgb),.12);
 }
 @media (max-width: 900px) {
   .hero-tile--big { left: 0; width: 100%; height: 100%; }
   .hero-tile--top, .hero-tile--right, .hero-tile--bottom, .hero-tile--fifth { display: none; }
-  .hero-bg::before { background: rgba(63,19,86,.82); }
+  .hero-bg::before { background: rgba(var(--hero-rgb),.82); }
 }
 .hero-wrap { position: relative; z-index: 3; width: 100%; }
 .hero-content { max-width: 560px; padding: 56px 48px 56px 0; }

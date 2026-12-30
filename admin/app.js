@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { buildPages, page, homepagePage, BASE_PAGES, LEGAL_SLUGS, HERO_COLORS, BLOCK_COLORS, BLOCK_ICONS, DEFAULT_NAVIGATION, DEFAULT_CONTENT, DEFAULT_FINBOOST, DEFAULT_COVERAGE, DEFAULT_PROJECT_CTA, DEFAULT_ABOUT, DEFAULT_ACCOMPAGNEMENT, DEFAULT_HERO, DEFAULT_REUSSITES, REUSSITE_COLORS } from '../scripts/templates.mjs';
+import { buildPages, page, homepagePage, BASE_PAGES, LEGAL_SLUGS, HERO_COLORS, BLOCK_COLORS, BLOCK_ICONS, DEFAULT_NAVIGATION, DEFAULT_CONTENT, DEFAULT_FINBOOST, DEFAULT_COVERAGE, DEFAULT_PROJECT_CTA, DEFAULT_ABOUT, DEFAULT_ACCOMPAGNEMENT, DEFAULT_HERO, DEFAULT_REUSSITES, REUSSITE_COLORS, HOME_HERO_COLORS } from '../scripts/templates.mjs';
 import { migrate, migrateList } from '../scripts/migrations.mjs';
 
 let state = null;
@@ -1265,6 +1265,9 @@ function renderHomepageForm(content) {
               <input type="text" id="f-hero-s-href" value="${escapeHtml(hr.secondaryHref)}">
             </label>
           </div>
+          <label>Couleur du fond (derrière le texte et entre les photos)
+            <select id="f-hero-color">${Object.entries(HOME_HERO_COLORS).map(([k, [label]]) => `<option value="${k}"${(hr.color || 'fonce') === k ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('')}</select>
+          </label>
           <h3>Mosaïque photographique (5 emplacements)</h3>
           <p class="admin-hint">Trois photos en haut (la grande se fond dans le violet à côté du texte) et deux photos en bas qui chevauchent les premières. Un emplacement vide est simplement retiré.</p>
           ${photoFieldHtml('hero-big', 'Grande photo (en haut, à côté du texte)', hr.photos.big)}
@@ -1544,6 +1547,8 @@ function renderHomepageForm(content) {
     hr.primaryHref = document.getElementById('f-hero-p-href').value;
     hr.secondaryLabel = document.getElementById('f-hero-s-label').value;
     hr.secondaryHref = document.getElementById('f-hero-s-href').value;
+    const heroColor = document.getElementById('f-hero-color');
+    if (heroColor) hr.color = heroColor.value;
     content.querySelectorAll('.f-ct-label').forEach(el => { draft.clientTypes[Number(el.dataset.i)].label = el.value; });
     content.querySelectorAll('.f-acc').forEach(el => { draft.accompagnement[el.dataset.k] = el.value; });
     content.querySelectorAll('.f-acc-card').forEach(el => { draft.accompagnement.cards[Number(el.dataset.i)][el.dataset.k] = el.value.trim(); });

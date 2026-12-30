@@ -785,6 +785,15 @@ export function pageBanner(p) {
 
 export const HERO_COLORS = ['violet', 'magenta', 'turquoise', 'prune', 'indigo', 'rouge', 'bleu'];
 
+// Fond du bandeau d'accueil (mosaïque) : teintes violettes de la charte.
+// « fonce » est la teinte d'origine ; les autres sont proposées à la demande
+// de Pierre-Antoine (« un autre violet de la charte »).
+export const HOME_HERO_COLORS = {
+  fonce: ['Violet foncé (actuel)', '63,19,86'],
+  violet: ['Violet de la charte (#581D74)', '88,29,116'],
+};
+// (Prune et indigo écartés : le titre turquoise y devient illisible.)
+
 export const BLOCK_COLORS = {
   violet: '#581D74', magenta: '#B34A8C', turquoise: '#01A193', prune: '#8A5599',
   indigo: '#55579E', bleu: '#00749D', rouge: '#DB4B4B', vert: '#8AB973', mauve: '#9176B4',
@@ -1609,7 +1618,7 @@ ${seoTags(p, site.content)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles/site.css?v=20261230a">
+<link rel="stylesheet" href="../styles/site.css?v=20261230b">
 </head>
 <body>
 
@@ -1870,7 +1879,7 @@ export function renderHomepage(homepage, pages, content) {
   const hero = { ...DEFAULT_HERO, ...(h.hero || {}), photos: { ...DEFAULT_HERO.photos, ...(h.hero?.photos || {}) } };
   return `<main>
 
-  <section class="hero">
+  <section class="hero"${HOME_HERO_COLORS[hero.color] && hero.color !== 'fonce' ? ` style="--hero-rgb:${HOME_HERO_COLORS[hero.color][1]}"` : ''}>
     <div class="hero-bg hero-mosaic" aria-hidden="true">
       ${['big', 'top', 'right', 'bottom', 'fifth'].filter(k => hero.photos[k]).map(k => `<div class="hero-tile hero-tile--${k}"><img src="${escapeHtml(hero.photos[k])}" alt="" onerror="this.remove()"></div>`).join('\n      ')}
     </div>
@@ -1923,7 +1932,7 @@ ${metaTags(homepage?.seoTitle || `BPCE Finances & Territoires — ${String(homep
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/site.css?v=20261230a">
+<link rel="stylesheet" href="styles/site.css?v=20261230b">
 </head>
 <body>
 
